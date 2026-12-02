@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ 命運召喚陣｜動漫風抽卡系統</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: rgba(16, 23, 42, 0.78);
+      --cyan-glow: #38bdf8;
+      --purple-glow: #c084fc;
+      --gold-glow: #fbbf24;
+      --pink-glow: #f472b6;
+      --border-glass: rgba(148, 163, 184, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #0f172a 55%, #050811 100%);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 背景星空粒子畫布 */
+    #starfield-canvas, #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #starfield-canvas { z-index: 0; }
+    #confetti-canvas { z-index: 998; }
+
+    /* 全螢幕抽卡白/彩閃光特效 */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #ffffff 10%, #fef08a 45%, #38bdf8 80%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: opacity 0.15s ease-out;
+    }
+    .flash-overlay.active {
+      opacity: 0.95;
+      transition: none;
+    }
+
+    .game-wrapper {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      z-index: 2;
+    }
+
+    @media (max-width: 860px) {
+      .game-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 遊戲玻璃面板 */
+    .game-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(56, 189, 248, 0.08);
+      position: relative;
+    }
+
+    /* 頂部遊戲狀態列 */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      color: #e0f2fe;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gem-counter {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sound-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-glass);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sound-btn:hover {
+      border-color: var(--cyan-glow);
+      color: #fff;
+    }
+
+    /* 中央召喚舞台 */
+    .summon-arena {
+      position: relative;
+      height: 340px;
+      border-radius: 20px;
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.85) 75%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    /* 旋轉魔法陣 SVG */
+    .magic-circle {
+      position: absolute;
+      width: 290px;
+      height: 290px;
+      opacity: 0.45;
+      animation: spinSlow 22s linear infinite;
+      transition: all 0.5s ease;
+      pointer-events: none;
+    }
+
+    .magic-circle.charging {
+      opacity: 0.95;
+      animation: spinFast 1.2s linear infinite;
+      filter: drop-shadow(0 0 18px #38bdf8);
+      transform: scale(1.12);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinFast {
+      from { transform: rotate(0deg) scale(1.12); }
+      to { transform: rotate(360deg) scale(1.12); }
+    }
+
+    /* 召喚水晶核心（待機狀態） */
+    .crystal-core {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .crystal-orb {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
+      clip-path: polygon(50% 0%, 90% 25%, 90% 75%, 50% 100%, 10% 75%, 10% 25%);
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.8);
+      animation: floatOrb 2.8s ease-in-out infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.2rem;
+    }
+
+    .crystal-core.charging .crystal-orb {
+      animation: shakeCharge 0.12s infinite;
+      background: linear-gradient(135deg, #fef08a, #f59e0b, #ec4899, #38bdf8);
+      box-shadow: 0 0 50px #fde047;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes shakeCharge {
+      0% { transform: translate(-3px, 2px) scale(1.15); }
+      50% { transform: translate(3px, -2px) scale(1.2); }
+      100% { transform: translate(-2px, -3px) scale(1.15); }
+    }
+
+    .arena-hint {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #bae6fd;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    }
+
+    /* 角色召喚卡片（抽出後顯示） */
+    .gacha-card {
+      display: none;
+      position: relative;
+      z-index: 5;
+      width: 240px;
+      height: 295px;
+      border-radius: 18px;
+      padding: 4px;
+      background: linear-gradient(135deg, #fde047, #f59e0b, #ec4899, #38bdf8);
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.7);
+      animation: cardSummon 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .gacha-card.show {
+      display: block;
+    }
+
+    .gacha-card-inner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+      border-radius: 15px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 卡片流光掃過動畫 */
+    .gacha-card-inner::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      transform: rotate(25deg);
+      animation: cardShine 2.4s infinite;
+    }
+
+    @keyframes cardShine {
+      0% { left: -60%; }
+      45%, 100% { left: 130%; }
+    }
+
+    @keyframes cardSummon {
+      0% { transform: scale(0.2) rotateY(180deg); opacity: 0; }
+      70% { transform: scale(1.06) rotateY(0deg); opacity: 1; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+
+    .card-rarity {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rarity-tag {
+      font-size: 1.3rem;
+      font-weight: 900;
+      font-style: italic;
+      background: linear-gradient(90deg, #fef08a, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.6));
+    }
+
+    .stars {
+      color: #fde047;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+    }
+
+    .avatar-ring {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 3px solid #fbbf24;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.25), rgba(30, 41, 59, 0.9));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.6rem;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+    }
+
+    .summoned-name {
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
+    }
+
+    .card-title-badge {
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    /* 手遊抽卡大按鈕 */
+    .summon-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gacha-btn {
+      width: 100%;
+      max-width: 340px;
+      padding: 16px 28px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0284c7 0%, #6366f1 50%, #ec4899 100%);
+      background-size: 200% auto;
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(99, 102, 241, 0.55), inset 0 1px 1px rgba(255,255,255,0.4);
+      transition: all 0.25s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gacha-btn:hover:not(:disabled) {
+      background-position: right center;
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.65);
+    }
+
+    .gacha-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .rule-toggle {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* 右側圖鑑與名單區 */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .count-pill {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .hall-of-fame {
+      min-height: 130px;
+      max-height: 180px;
+      overflow-y: auto;
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+    }
+
+    .hero-tag {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef08a;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: popTag 0.3s ease;
+    }
+
+    @keyframes popTag {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .empty-msg {
+      width: 100%;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.88rem;
+      margin-top: 38px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 135px;
+      background: rgba(9, 13, 22, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+      color: #f1f5f9;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--cyan-glow);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mini-btn:hover {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: var(--cyan-glow);
+    }
+
+    .mini-btn.danger:hover {
+      border-color: #f43f5e;
+      color: #fda4af;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="flash-overlay" id="flashOverlay"></div>
+
+  <div class="game-wrapper">
+    <!-- 左側召喚主畫面 -->
+    <div class="game-panel">
+      <div class="top-bar">
+        <div class="banner-badge">✨ 限定卡池・命運召喚陣</div>
+        <div class="hud-right">
+          <div class="gem-counter">💎 剩餘召喚石：<span id="gemCount">15</span></div>
+          <button class="sound-btn" id="soundToggle">🔊 音效 ON</button>
+        </div>
+      </div>
+
+      <div class="summon-arena" id="summonArena">
+        <!-- SVG 魔法陣 -->
+        <svg class="magic-circle" id="magicCircle" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <circle cx="100" cy="100" r="78" fill="none" stroke="#c084fc" stroke-width="2"/>
+          <polygon points="100,12 176,144 24,144" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+          <polygon points="100,188 176,56 24,56" fill="none" stroke="#f472b6" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="42" fill="none" stroke="#fde047" stroke-width="1.2" stroke-dasharray="3 3"/>
+        </svg>
+
+        <!-- 待機水晶核心 -->
+        <div class="crystal-core" id="crystalCore">
+          <div class="crystal-orb">🔮</div>
+          <div class="arena-hint" id="arenaHint">點擊下方按鈕注入魔力</div>
+        </div>
+
+        <!-- 抽出後的動漫角色卡 -->
+        <div class="gacha-card" id="gachaCard">
+          <div class="gacha-card-inner">
+            <div class="card-rarity">
+              <span class="rarity-tag" id="cardRarity">SSR</span>
+              <span class="stars" id="cardStars">★★★★★</span>
+            </div>
+            <div class="avatar-ring" id="cardEmoji">👑</div>
+            <div class="summoned-name" id="summonedName">婉甄</div>
+            <div class="card-title-badge" id="cardTitle">✨ 命運選中之星 ✨</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summon-controls">
+        <button class="gacha-btn" id="summonBtn">⚡ 啟動召喚（抽 1 位）</button>
+        <label class="rule-toggle">
+          <input type="checkbox" id="noRepeatCheck" checked />
+          開啟「保底不重複」（已召喚夥伴移出卡池）
+        </label>
+      </div>
+    </div>
+
+    <!-- 右側已召喚圖鑑與卡池名單 -->
+    <div class="game-panel side-column">
+      <div>
+        <div class="panel-heading">
+          <span>🏆 已召喚殿堂（中獎紀錄）</span>
+          <span class="count-pill" id="winnerCount">0 名</span>
+        </div>
+        <div class="hall-of-fame" id="winnersList">
+          <div class="empty-msg">尚未召喚任何幸運夥伴</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-heading">
+          <span>📜 卡池角色名單（一行一人）</span>
+          <span class="count-pill" id="poolCount">15 名</span>
+        </div>
+        <textarea id="nameInput">婉甄
+佳瑩
+秋萍
+鵬飛
+坤達
+淑卿
+金蘭
+思婷
+美華
+雅鈴
+淑濱
+郁茹
+心梅
+翰泰
+沛涵</textarea>
+        <div class="action-row">
+          <button class="mini-btn" id="resetBtn">🔄 重置卡池（恢復15人）</button>
+          <button class="mini-btn danger" id="clearWinnersBtn">🗑️ 清空殿堂</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultNames = [
+      "婉甄", "佳瑩", "秋萍", "鵬飛", "坤達",
+      "淑卿", "金蘭", "思婷", "美華", "雅鈴",
+      "淑濱", "郁茹", "心梅", "翰泰", "沛涵"
+    ];
+
+    const animeTitles = [
+      { rarity: "UR", stars: "★★★★★★", emoji: "👑", title: "傳說級・天選幸運星" },
+      { rarity: "SSR", stars: "★★★★★", emoji: "🌟", title: "超稀有・星辰眷顧者" },
+      { rarity: "SSR", stars: "★★★★★", emoji: "🔥", title: "限定覺醒・奇蹟召喚者" },
+      { rarity: "SSR", stars: "★★★★★", emoji: "💎", title: "璀璨之光・榮耀得主" }
+    ];
+
+    const nameInput = document.getElementById("nameInput");
+    const summonBtn = document.getElementById("summonBtn");
+    const magicCircle = document.getElementById("magicCircle");
+    const crystalCore = document.getElementById("crystalCore");
+    const arenaHint = document.getElementById("arenaHint");
+    const gachaCard = document.getElementById("gachaCard");
+    const summonedName = document.getElementById("summonedName");
+    const cardRarity = document.getElementById("cardRarity");
+    const cardStars = document.getElementById("cardStars");
+    const cardEmoji = document.getElementById("cardEmoji");
+    const cardTitle = document.getElementById("cardTitle");
+    const flashOverlay = document.getElementById("flashOverlay");
+    const noRepeatCheck = document.getElementById("noRepeatCheck");
+    const winnersList = document.getElementById("winnersList");
+    const poolCount = document.getElementById("poolCount");
+    const winnerCount = document.getElementById("winnerCount");
+    const gemCount = document.getElementById("gemCount");
+    const resetBtn = document.getElementById("resetBtn");
+    const clearWinnersBtn = document.getElementById("clearWinnersBtn");
+    const soundToggle = document.getElementById("soundToggle");
+
+    let isSummoning = false;
+    let winners = [];
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // 手遊抽卡合成音效
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    function playChargeSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(980, audioCtx.currentTime + 1.25);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.3);
+    }
+
+    function playSSRRevealSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      // 華麗手遊和弦音階
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.07);
+        gain.gain.setValueAtTime(0.16, audioCtx.currentTime + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.07 + 0.65);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.07);
+        osc.stop(audioCtx.currentTime + i * 0.07 + 0.65);
+      });
+    }
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 音效 ON" : "🔇 靜音 OFF";
+    });
+
+    function getPool() {
+      return nameInput.value
+        .split(/\r?\n/)
+        .map(n => n.trim())
+        .filter(n => n.length > 0);
+    }
+
+    function updateHUD() {
+      const pool = getPool();
+      poolCount.textContent = `${pool.length} 名`;
+      gemCount.textContent = pool.length;
+      winnerCount.textContent = `${winners.length} 名`;
+      summonBtn.disabled = pool.length === 0 || isSummoning;
+      if (pool.length === 0 && !isSummoning) {
+        arenaHint.textContent = "卡池已全數召喚完畢！";
+      }
+    }
+
+    function renderWinners() {
+      if (winners.length === 0) {
+        winnersList.innerHTML = '<div class="empty-msg">尚未召喚任何幸運夥伴</div>';
+        return;
+      }
+      winnersList.innerHTML = winners
+        .map((item, idx) => `<div class="hero-tag"><span>#${idx + 1}</span> ${item}</div>`)
+        .join("");
+    }
+
+    nameInput.addEventListener("input", updateHUD);
+
+    summonBtn.addEventListener("click", () => {
+      const pool = getPool();
+      if (pool.length === 0 || isSummoning) return;
+
+      isSummoning = true;
+      summonBtn.disabled = true;
+      nameInput.disabled = true;
+
+      // 1. 進入魔力蓄力階段
+      gachaCard.classList.remove("show");
+      crystalCore.style.display = "block";
+      crystalCore.classList.add("charging");
+      magicCircle.classList.add("charging");
+      arenaHint.textContent = "✨ 魔力共鳴中... 命運之門開啟！";
+      playChargeSound();
+
+      // 快速閃過候選名字增加緊張感
+      let previewCount = 0;
+      const previewTimer = setInterval(() => {
+        const randName = pool[Math.floor(Math.random() * pool.length)];
+        arenaHint.textContent = `⚡ 感應波長：【 ${randName} 】`;
+        previewCount++;
+      }, 90);
+
+      // 2. 1.3秒後觸發閃光與角色卡登場
+      setTimeout(() => {
+        clearInterval(previewTimer);
+        crystalCore.classList.remove("charging");
+        magicCircle.classList.remove("charging");
+        crystalCore.style.display = "none";
+
+        // 觸發全螢幕白彩閃光
+        flashOverlay.classList.add("active");
+        setTimeout(() => flashOverlay.classList.remove("active"), 180);
+
+        // 決定最終中獎者
+        const currentPool = getPool();
+        const winIdx = Math.floor(Math.random() * currentPool.length);
+        const winner = currentPool[winIdx];
+
+        // 隨機搭配手遊稀有度稱號
+        const style = animeTitles[Math.floor(Math.random() * animeTitles.length)];
+        cardRarity.textContent = style.rarity;
+        cardStars.textContent = style.stars;
+        cardEmoji.textContent = style.emoji;
+        cardTitle.textContent = style.title;
+        summonedName.textContent = winner;
+
+        gachaCard.classList.add("show");
+        playSSRRevealSound();
+        launchBurstParticles();
+
+        winners.push(winner);
+        renderWinners();
+
+        if (noRepeatCheck.checked) {
+          currentPool.splice(winIdx, 1);
+          nameInput.value = currentPool.join("\n");
+        }
+
+        isSummoning = false;
+        nameInput.disabled = false;
+        summonBtn.textContent = "⚡ 再次召喚（抽下一位）";
+        updateHUD();
+      }, 1300);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (isSummoning) return;
+      nameInput.value = defaultNames.join("\n");
+      winners = [];
+      renderWinners();
+      gachaCard.classList.remove("show");
+      crystalCore.style.display = "block";
+      arenaHint.textContent = "點擊下方按鈕注入魔力";
+      summonBtn.textContent = "⚡ 啟動召喚（抽 1 位）";
+      updateHUD();
+    });
+
+    clearWinnersBtn.addEventListener("click", () => {
+      if (isSummoning) return;
+      winners = [];
+      renderWinners();
+      updateHUD();
+    });
+
+    // 背景星空粒子
+    const starCanvas = document.getElementById("starfield-canvas");
+    const starCtx = starCanvas.getContext("2d");
+    let stars = [];
+
+    function initStars() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 70 }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        alpha: Math.random(),
+        speed: Math.random() * 0.015 + 0.005
+      }));
+    }
+
+    function animateStars() {
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      stars.forEach(s => {
+        s.alpha += s.speed;
+        if (s.alpha > 1 || s.alpha < 0.1) s.speed *= -1;
+        starCtx.fillStyle = `rgba(186, 230, 253, ${s.alpha})`;
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starCtx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+
+    // 抽中時的星光噴發特效
+    const burstCanvas = document.getElementById("confetti-canvas");
+    const burstCtx = burstCanvas.getContext("2d");
+    let sparks = [];
+
+    function resizeBurst() {
+      burstCanvas.width = window.innerWidth;
+      burstCanvas.height = window.innerHeight;
+    }
+
+    function launchBurstParticles() {
+      const colors = ["#fde047", "#38bdf8", "#f472b6", "#c084fc", "#ffffff"];
+      for (let i = 0; i < 110; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = Math.random() * 12 + 3;
+        sparks.push({
+          x: burstCanvas.width * 0.38,
+          y: burstCanvas.height * 0.45,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity,
+          size: Math.random() * 5 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+    }
+
+    function animateBurst() {
+      burstCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
+      sparks.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18;
+        p.life -= 0.018;
+        burstCtx.globalAlpha = Math.max(p.life, 0);
+        burstCtx.fillStyle = p.color;
+        burstCtx.beginPath();
+        burstCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        burstCtx.fill();
+        if (p.life <= 0) sparks.splice(idx, 1);
+      });
+      burstCtx.globalAlpha = 1;
+      requestAnimationFrame(animateBurst);
+    }
+
+    window.addEventListener("resize", () => {
+      initStars();
+      resizeBurst();
+    });
+
+    initStars();
+    animateStars();
+    resizeBurst();
+    animateBurst();
+    updateHUD();
+  </script>
+</body>
+</html>
