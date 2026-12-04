@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>歡樂幸運大轉盤</title>
+  <!-- 引入彩帶特效庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at center, #fff3d6 0%, #f7c978 55%, #d97a2b 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    /* 標題橫幅 */
+    .banner {
+      background: linear-gradient(135deg, #d91c24, #9e0b12);
+      border: 4px solid #ffd700;
+      border-radius: 50px;
+      padding: 12px 45px;
+      box-shadow: 0 8px 20px rgba(158, 11, 18, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.5);
+      margin-bottom: 30px;
+      position: relative;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .banner h1 {
+      color: #fff;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-shadow: 0 3px 0 #7a0006, 0 0 15px rgba(255, 230, 0, 0.8);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* 轉盤外框容器 */
+    .wheel-wrapper {
+      position: relative;
+      width: min(90vw, 520px);
+      height: min(90vw, 520px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 金色外圈與跑馬燈 */
+    .outer-rim {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffe875, #d49b1a, #fff099, #b57c08);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35), inset 0 0 15px rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 畫布本體 */
+    canvas#wheelCanvas {
+      width: 89%;
+      height: 89%;
+      border-radius: 50%;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s linear;
+    }
+
+    /* 頂部指針 */
+    .pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 60px;
+      z-index: 20;
+      filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.4));
+      transform-origin: 50% 15px;
+    }
+
+    .pointer svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 中央抽獎按鈕 */
+    .spin-btn {
+      position: absolute;
+      width: 24%;
+      height: 24%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff4d4d, #c40009);
+      border: 5px solid #ffe46b;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4), inset 0 4px 10px rgba(255, 255, 255, 0.6);
+      color: #fff;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      cursor: pointer;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+      box-shadow: 0 8px 22px rgba(255, 215, 0, 0.7), inset 0 4px 12px rgba(255, 255, 255, 0.8);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .spin-btn:disabled {
+      cursor: not-allowed;
+      filter: brightness(0.85);
+    }
+
+    /* 跑馬燈小燈泡 */
+    .bulb {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #fff;
+      box-shadow: 0 0 8px #fff, 0 0 12px #ffea00;
+      z-index: 10;
+    }
+
+    .bulb.even {
+      animation: blinkEven 0.8s infinite alternate;
+    }
+
+    .bulb.odd {
+      animation: blinkOdd 0.8s infinite alternate;
+    }
+
+    @keyframes blinkEven {
+      0% { background-color: #ffffff; box-shadow: 0 0 10px #fff, 0 0 16px #ffe600; transform: scale(1.1); }
+      100% { background-color: #ff9900; box-shadow: 0 0 2px #ff9900; transform: scale(0.85); }
+    }
+
+    @keyframes blinkOdd {
+      0% { background-color: #ff9900; box-shadow: 0 0 2px #ff9900; transform: scale(0.85); }
+      100% { background-color: #ffffff; box-shadow: 0 0 10px #fff, 0 0 16px #ffe600; transform: scale(1.1); }
+    }
+
+    /* 中獎彈窗遮罩 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 中獎卡片 */
+    .modal-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #ffefc2 100%);
+      border: 6px solid #e6b800;
+      border-radius: 28px;
+      padding: 35px 30px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.6);
+      transform: scale(0.7);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+
+    .modal-overlay.show .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-badge {
+      background: #d91c24;
+      color: #ffe600;
+      font-weight: 900;
+      font-size: 1.1rem;
+      padding: 6px 24px;
+      border-radius: 30px;
+      display: inline-block;
+      margin-bottom: 15px;
+      letter-spacing: 2px;
+      box-shadow: 0 4px 10px rgba(217, 28, 36, 0.3);
+    }
+
+    .prize-icon {
+      font-size: 4.5rem;
+      margin: 10px 0;
+      display: block;
+      animation: bounce 0.8s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+
+    .prize-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: #b30009;
+      margin-bottom: 25px;
+      line-height: 1.3;
+    }
+
+    .close-btn {
+      background: linear-gradient(135deg, #ff9900, #e65c00);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 40px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(230, 92, 0, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* 音效開關 */
+    .sound-toggle {
+      margin-top: 22px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 2px solid #d49b1a;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #7a4900;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .sound-toggle:hover {
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="banner">
+    <h1>🎉 歡樂幸運抽獎 🎉</h1>
+  </div>
+
+  <div class="wheel-wrapper" id="wheelWrapper">
+    <div class="outer-rim" id="outerRim"></div>
+    
+    <!-- 頂部紅色指針 -->
+    <div class="pointer" id="pointer">
+      <svg viewBox="0 0 50 65">
+        <path d="M25 65 L4 22 A21 21 0 1 1 46 22 Z" fill="#d91c24" stroke="#ffe46b" stroke-width="3"/>
+        <circle cx="25" cy="22" r="8" fill="#ffe46b"/>
+      </svg>
+    </div>
+
+    <canvas id="wheelCanvas" width="600" height="600"></canvas>
+
+    <button class="spin-btn" id="spinBtn">
+      <span>立即</span>
+      <span>抽獎</span>
+    </button>
+  </div>
+
+  <button class="sound-toggle" id="soundToggle">🔊 音效：開啟</button>
+
+  <!-- 中獎彈出視窗 -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <div class="modal-badge">🎊 恭喜獲得 🎊</div>
+      <span class="prize-icon" id="modalIcon">🎁</span>
+      <div class="prize-title" id="modalPrizeName">獎品名稱</div>
+      <button class="close-btn" id="closeModalBtn">開心收下！</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. 圖片中的 12 項獎品清單
+    const prizes = [
+      { name: "黑糖珍珠撞奶", icon: "🧋", color: "#d91c24", textColor: "#ffffff" },
+      { name: "琥珀小葉紅茶", icon: "🍹", color: "#fff5d6", textColor: "#9e0b12" },
+      { name: "7-11早餐券",   icon: "🥪", color: "#f39800", textColor: "#ffffff" },
+      { name: "來一客泡麵",   icon: "🍜", color: "#fff5d6", textColor: "#9e0b12" },
+      { name: "茶裏王日式茶", icon: "🍵", color: "#d91c24", textColor: "#ffffff" },
+      { name: "冰淇淋紅茶",   icon: "🍨", color: "#fff5d6", textColor: "#9e0b12" },
+      { name: "拿鐵",         icon: "☕", color: "#f39800", textColor: "#ffffff" },
+      { name: "茶葉蛋",       icon: "🥚", color: "#fff5d6", textColor: "#9e0b12" },
+      { name: "統一布丁",     icon: "🍮", color: "#d91c24", textColor: "#ffffff" },
+      { name: "科學麵",       icon: "🥨", color: "#fff5d6", textColor: "#9e0b12" },
+      { name: "蛋捲冰淇淋",   icon: "🍦", color: "#f39800", textColor: "#ffffff" },
+      { name: "統一集團通用禮券", icon: "🎫", color: "#fff5d6", textColor: "#9e0b12" }
+    ];
+
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const spinBtn = document.getElementById("spinBtn");
+    const pointer = document.getElementById("pointer");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalIcon = document.getElementById("modalIcon");
+    const modalPrizeName = document.getElementById("modalPrizeName");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const soundToggle = document.getElementById("soundToggle");
+
+    const numPrizes = prizes.length;
+    const arcSize = (2 * Math.PI) / numPrizes;
+    let currentRotation = 0; // 累積旋轉角度（弧度）
+    let isSpinning = false;
+    let soundEnabled = true;
+
+    // 2. 初始化外框跑馬燈燈泡
+    function createBulbs() {
+      const outerRim = document.getElementById("outerRim");
+      const bulbCount = 24;
+      for (let i = 0; i < bulbCount; i++) {
+        const bulb = document.createElement("div");
+        bulb.className = `bulb ${i % 2 === 0 ? "even" : "odd"}`;
+        const angle = (i / bulbCount) * 2 * Math.PI;
+        const radiusPercent = 47.2; // 距離中心百分比
+        const x = 50 + radiusPercent * Math.cos(angle);
+        const y = 50 + radiusPercent * Math.sin(angle);
+        bulb.style.left = `calc(${x}% - 6px)`;
+        bulb.style.top = `calc(${y}% - 6px)`;
+        outerRim.appendChild(bulb);
+      }
+    }
+
+    // 3. 繪製轉盤內容
+    function drawWheel() {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = canvas.width / 2;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < numPrizes; i++) {
+        const startAngle = currentRotation + i * arcSize;
+        const endAngle = startAngle + arcSize;
+        const prize = prizes[i];
+
+        // 畫扇形
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = prize.color;
+        ctx.fill();
+
+        // 扇形金色邊線
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#e6b800";
+        ctx.stroke();
+
+        // 繪製文字與圖示
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(startAngle + arcSize / 2);
+
+        // 圖示 (靠近外緣)
+        ctx.font = "30px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(prize.icon, radius * 0.82, 0);
+
+        // 獎品名稱 (放射狀排列)
+        ctx.fillStyle = prize.textColor;
+        ctx.font = "bold 18px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "right";
+        
+        // 若字數較長（如「統一集團通用禮券」），稍微縮小字體以確保完整顯示
+        if (prize.name.length >= 7) {
+          ctx.font = "bold 15px 'Noto Sans TC', sans-serif";
+        }
+        ctx.fillText(prize.name, radius * 0.70, 1);
+
+        ctx.restore();
+      }
+    }
+
+    // 4. Web Audio API 合成歡樂音效
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function playTickSound() {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.04);
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    function playWinSound() {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const startTime = audioCtx.currentTime + idx * 0.1;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.3, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.45);
+      });
+    }
+
+    // 5. 抽獎旋轉邏輯
+    function spin() {
+      if (isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+
+      // 隨機決定旋轉圈數 (6 ~ 10 圈) + 隨機角度
+      const extraSpins = (6 + Math.floor(Math.random() * 5)) * 2 * Math.PI;
+      const randomOffset = Math.random() * 2 * Math.PI;
+      const targetRotation = currentRotation + extraSpins + randomOffset;
+
+      const duration = 5000; // 旋轉總時間 5 秒
+      const startTime = performance.now();
+      const startRotation = currentRotation;
+      let lastSectorIndex = -1;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Ease-out cubic 減速曲線（前快後慢，營造緊張感）
+        const easeOut = 1 - Math.pow(1 - progress, 4);
+        currentRotation = startRotation + (targetRotation - startRotation) * easeOut;
+
+        drawWheel();
+
+        // 計算目前指針（正上方 -PI/2 位置）指向哪一格，觸發滴答聲與指針彈跳
+        const pointerAngle = (1.5 * Math.PI - (currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const currentSectorIndex = Math.floor(pointerAngle / arcSize) % numPrizes;
+
+        if (currentSectorIndex !== lastSectorIndex) {
+          playTickSound();
+          // 指針輕微擺動效果
+          pointer.style.transform = "translateX(-50%) rotate(-14deg)";
+          setTimeout(() => {
+            pointer.style.transform = "translateX(-50%) rotate(0deg)";
+          }, 50);
+          lastSectorIndex = currentSectorIndex;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          showWinner(prizes[currentSectorIndex]);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // 6. 顯示中獎結果與煙火彩帶
+    function showWinner(prize) {
+      playWinSound();
+      modalIcon.textContent = prize.icon;
+      modalPrizeName.textContent = prize.name;
+      modalOverlay.classList.add("show");
+
+      // 噴發彩帶特效
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 },
+          zIndex: 200
+        });
+      }
+    }
+
+    // 事件綁定
+    spinBtn.addEventListener("click", spin);
+    closeModalBtn.addEventListener("click", () => {
+      modalOverlay.classList.remove("show");
+    });
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) modalOverlay.classList.remove("show");
+    });
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 音效：開啟" : "🔇 音效：靜音";
+    });
+
+    // 啟動初始化
+    createBulbs();
+    drawWheel();
+  </script>
+</body>
+</html>
