@@ -4,11 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>歡樂幸運大轉盤</title>
-  <!-- 引入彩帶特效庫 -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -17,7 +13,7 @@
     }
 
     body {
-      font-family: 'Noto Sans TC', sans-serif;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
       background: radial-gradient(circle at center, #fff3d6 0%, #f7c978 55%, #d97a2b 100%);
       min-height: 100vh;
       display: flex;
@@ -63,29 +59,28 @@
       justify-content: center;
     }
 
-    /* 金色外圈與跑馬燈 */
+    /* 金色外圈與跑馬燈 (z-index: 1) */
     .outer-rim {
       position: absolute;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       border-radius: 50%;
       background: linear-gradient(145deg, #ffe875, #d49b1a, #fff099, #b57c08);
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35), inset 0 0 15px rgba(255, 255, 255, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      z-index: 1;
     }
 
-    /* 畫布本體 */
+    /* 轉盤畫布本體 (z-index: 5，確保浮在金色外框之上) */
     canvas#wheelCanvas {
-      width: 89%;
-      height: 89%;
+      position: relative;
+      width: 88%;
+      height: 88%;
       border-radius: 50%;
-      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
-      transition: transform 0.1s linear;
+      box-shadow: 0 0 0 4px #b57c08, inset 0 0 15px rgba(0, 0, 0, 0.25);
+      z-index: 5;
+      background-color: #fff5d6;
     }
 
-    /* 頂部指針 */
+    /* 頂部指針 (z-index: 20) */
     .pointer {
       position: absolute;
       top: -18px;
@@ -103,7 +98,7 @@
       height: 100%;
     }
 
-    /* 中央抽獎按鈕 */
+    /* 中央抽獎按鈕 (z-index: 15) */
     .spin-btn {
       position: absolute;
       width: 24%;
@@ -113,7 +108,7 @@
       border: 5px solid #ffe46b;
       box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4), inset 0 4px 10px rgba(255, 255, 255, 0.6);
       color: #fff;
-      font-family: 'Noto Sans TC', sans-serif;
+      font-family: inherit;
       font-size: clamp(1.1rem, 2.5vw, 1.5rem);
       font-weight: 900;
       letter-spacing: 2px;
@@ -149,7 +144,7 @@
       border-radius: 50%;
       background-color: #fff;
       box-shadow: 0 0 8px #fff, 0 0 12px #ffea00;
-      z-index: 10;
+      z-index: 3;
     }
 
     .bulb.even {
@@ -170,13 +165,21 @@
       100% { background-color: #ffffff; box-shadow: 0 0 10px #fff, 0 0 16px #ffe600; transform: scale(1.1); }
     }
 
-    /* 中獎彈窗遮罩 */
-    .modal-overlay {
+    /* 彩帶畫布 */
+    #confettiCanvas {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    /* 中獎彈窗遮罩 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
       background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(4px);
       display: flex;
@@ -265,7 +268,7 @@
     /* 音效開關 */
     .sound-toggle {
       margin-top: 22px;
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.85);
       border: 2px solid #d49b1a;
       border-radius: 20px;
       padding: 6px 16px;
@@ -308,6 +311,9 @@
 
   <button class="sound-toggle" id="soundToggle">🔊 音效：開啟</button>
 
+  <!-- 內建彩帶畫布 -->
+  <canvas id="confettiCanvas"></canvas>
+
   <!-- 中獎彈出視窗 -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal-card">
@@ -347,7 +353,7 @@
 
     const numPrizes = prizes.length;
     const arcSize = (2 * Math.PI) / numPrizes;
-    let currentRotation = 0; // 累積旋轉角度（弧度）
+    let currentRotation = 0;
     let isSpinning = false;
     let soundEnabled = true;
 
@@ -359,7 +365,7 @@
         const bulb = document.createElement("div");
         bulb.className = `bulb ${i % 2 === 0 ? "even" : "odd"}`;
         const angle = (i / bulbCount) * 2 * Math.PI;
-        const radiusPercent = 47.2; // 距離中心百分比
+        const radiusPercent = 47;
         const x = 50 + radiusPercent * Math.cos(angle);
         const y = 50 + radiusPercent * Math.sin(angle);
         bulb.style.left = `calc(${x}% - 6px)`;
@@ -390,7 +396,7 @@
         ctx.fill();
 
         // 扇形金色邊線
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 3;
         ctx.strokeStyle = "#e6b800";
         ctx.stroke();
 
@@ -400,21 +406,18 @@
         ctx.rotate(startAngle + arcSize / 2);
 
         // 圖示 (靠近外緣)
-        ctx.font = "30px Arial";
+        ctx.font = "30px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(prize.icon, radius * 0.82, 0);
+        ctx.fillText(prize.icon, radius * 0.83, 0);
 
-        // 獎品名稱 (放射狀排列)
+        // 獎品名稱
         ctx.fillStyle = prize.textColor;
-        ctx.font = "bold 18px 'Noto Sans TC', sans-serif";
+        ctx.font = prize.name.length >= 7
+          ? "bold 15px 'Microsoft JhengHei', sans-serif"
+          : "bold 18px 'Microsoft JhengHei', sans-serif";
         ctx.textAlign = "right";
-        
-        // 若字數較長（如「統一集團通用禮券」），稍微縮小字體以確保完整顯示
-        if (prize.name.length >= 7) {
-          ctx.font = "bold 15px 'Noto Sans TC', sans-serif";
-        }
-        ctx.fillText(prize.name, radius * 0.70, 1);
+        ctx.fillText(prize.name, radius * 0.71, 1);
 
         ctx.restore();
       }
@@ -426,51 +429,109 @@
 
     function playTickSound() {
       if (!soundEnabled) return;
-      if (!audioCtx) audioCtx = new AudioCtx();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(650, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.04);
-      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.04);
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch (e) {}
     }
 
     function playWinSound() {
       if (!soundEnabled) return;
-      if (!audioCtx) audioCtx = new AudioCtx();
-      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-      notes.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        const startTime = audioCtx.currentTime + idx * 0.1;
-        osc.frequency.setValueAtTime(freq, startTime);
-        gain.gain.setValueAtTime(0.3, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.45);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(startTime);
-        osc.stop(startTime + 0.45);
-      });
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          const startTime = audioCtx.currentTime + idx * 0.1;
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.3, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.45);
+        });
+      } catch (e) {}
     }
 
-    // 5. 抽獎旋轉邏輯
+    // 5. 純原生內建彩帶煙火特效（無需外部網路）
+    function launchConfetti() {
+      const cCanvas = document.getElementById("confettiCanvas");
+      const cCtx = cCanvas.getContext("2d");
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+
+      const colors = ["#ff1e56", "#ffac41", "#ffd700", "#32e0c4", "#ff6f91", "#ffffff"];
+      const particles = [];
+
+      for (let i = 0; i < 130; i++) {
+        particles.push({
+          x: cCanvas.width / 2,
+          y: cCanvas.height * 0.55,
+          vx: (Math.random() - 0.5) * 18,
+          vy: (Math.random() - 1.1) * 18,
+          size: Math.random() * 9 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12
+        });
+      }
+
+      function updateConfetti() {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        let active = false;
+
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45; // 重力
+          p.vx *= 0.98;
+          p.rotation += p.vRot;
+
+          if (p.y < cCanvas.height + 20) {
+            active = true;
+            cCtx.save();
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate((p.rotation * Math.PI) / 180);
+            cCtx.fillStyle = p.color;
+            cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            cCtx.restore();
+          }
+        });
+
+        if (active) {
+          requestAnimationFrame(updateConfetti);
+        } else {
+          cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        }
+      }
+
+      requestAnimationFrame(updateConfetti);
+    }
+
+    // 6. 抽獎旋轉邏輯
     function spin() {
       if (isSpinning) return;
       isSpinning = true;
       spinBtn.disabled = true;
 
-      // 隨機決定旋轉圈數 (6 ~ 10 圈) + 隨機角度
       const extraSpins = (6 + Math.floor(Math.random() * 5)) * 2 * Math.PI;
       const randomOffset = Math.random() * 2 * Math.PI;
       const targetRotation = currentRotation + extraSpins + randomOffset;
 
-      const duration = 5000; // 旋轉總時間 5 秒
+      const duration = 5000;
       const startTime = performance.now();
       const startRotation = currentRotation;
       let lastSectorIndex = -1;
@@ -479,19 +540,16 @@
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
 
-        // Ease-out cubic 減速曲線（前快後慢，營造緊張感）
         const easeOut = 1 - Math.pow(1 - progress, 4);
         currentRotation = startRotation + (targetRotation - startRotation) * easeOut;
 
         drawWheel();
 
-        // 計算目前指針（正上方 -PI/2 位置）指向哪一格，觸發滴答聲與指針彈跳
         const pointerAngle = (1.5 * Math.PI - (currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const currentSectorIndex = Math.floor(pointerAngle / arcSize) % numPrizes;
 
         if (currentSectorIndex !== lastSectorIndex) {
           playTickSound();
-          // 指針輕微擺動效果
           pointer.style.transform = "translateX(-50%) rotate(-14deg)";
           setTimeout(() => {
             pointer.style.transform = "translateX(-50%) rotate(0deg)";
@@ -511,22 +569,13 @@
       requestAnimationFrame(animate);
     }
 
-    // 6. 顯示中獎結果與煙火彩帶
+    // 7. 顯示中獎結果
     function showWinner(prize) {
       playWinSound();
+      launchConfetti();
       modalIcon.textContent = prize.icon;
       modalPrizeName.textContent = prize.name;
       modalOverlay.classList.add("show");
-
-      // 噴發彩帶特效
-      if (typeof confetti === "function") {
-        confetti({
-          particleCount: 120,
-          spread: 80,
-          origin: { y: 0.6 },
-          zIndex: 200
-        });
-      }
     }
 
     // 事件綁定
