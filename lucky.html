@@ -10,10 +10,11 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: radial-gradient(circle at center, #fff3d6 0%, #f7c978 55%, #d97a2b 100%);
       min-height: 100vh;
       display: flex;
@@ -24,23 +25,24 @@
       padding: 20px;
     }
 
-    /* 標題橫幅 */
+    /* 標題橫幅（確保手機版單行顯示不換行） */
     .banner {
       background: linear-gradient(135deg, #d91c24, #9e0b12);
       border: 4px solid #ffd700;
       border-radius: 50px;
-      padding: 12px 45px;
+      padding: 12px 26px;
       box-shadow: 0 8px 20px rgba(158, 11, 18, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.5);
-      margin-bottom: 30px;
-      position: relative;
+      margin-bottom: 32px;
+      max-width: 95vw;
       animation: float 3s ease-in-out infinite;
     }
 
     .banner h1 {
       color: #fff;
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-size: clamp(1.35rem, 5.2vw, 2.4rem);
       font-weight: 900;
-      letter-spacing: 4px;
+      letter-spacing: 2px;
+      white-space: nowrap;
       text-shadow: 0 3px 0 #7a0006, 0 0 15px rgba(255, 230, 0, 0.8);
     }
 
@@ -52,14 +54,14 @@
     /* 轉盤外框容器 */
     .wheel-wrapper {
       position: relative;
-      width: min(90vw, 520px);
-      height: min(90vw, 520px);
+      width: min(90vw, 500px);
+      height: min(90vw, 500px);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* 金色外圈與跑馬燈 (z-index: 1) */
+    /* 金色外圈與跑馬燈 */
     .outer-rim {
       position: absolute;
       inset: 0;
@@ -69,25 +71,33 @@
       z-index: 1;
     }
 
-    /* 轉盤畫布本體 (z-index: 5，確保浮在金色外框之上) */
-    canvas#wheelCanvas {
+    /* SVG 轉盤本體 */
+    .wheel-svg-box {
       position: relative;
       width: 88%;
       height: 88%;
       border-radius: 50%;
-      box-shadow: 0 0 0 4px #b57c08, inset 0 0 15px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      box-shadow: 0 0 0 4px #b57c08, 0 4px 15px rgba(0, 0, 0, 0.3);
       z-index: 5;
-      background-color: #fff5d6;
+      background: #fff5d6;
     }
 
-    /* 頂部指針 (z-index: 20) */
+    #wheelSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      will-change: transform;
+    }
+
+    /* 頂部指針 */
     .pointer {
       position: absolute;
       top: -18px;
       left: 50%;
       transform: translateX(-50%);
-      width: 48px;
-      height: 60px;
+      width: 46px;
+      height: 58px;
       z-index: 20;
       filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.4));
       transform-origin: 50% 15px;
@@ -98,18 +108,18 @@
       height: 100%;
     }
 
-    /* 中央抽獎按鈕 (z-index: 15) */
+    /* 中央抽獎按鈕 */
     .spin-btn {
       position: absolute;
       width: 24%;
       height: 24%;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #ff4d4d, #c40009);
-      border: 5px solid #ffe46b;
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4), inset 0 4px 10px rgba(255, 255, 255, 0.6);
+      border: 4px solid #ffe46b;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.45), inset 0 4px 10px rgba(255, 255, 255, 0.6);
       color: #fff;
       font-family: inherit;
-      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      font-size: clamp(1.05rem, 4vw, 1.45rem);
       font-weight: 900;
       letter-spacing: 2px;
       cursor: pointer;
@@ -119,28 +129,23 @@
       align-items: center;
       justify-content: center;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .spin-btn:hover:not(:disabled) {
-      transform: scale(1.06);
-      box-shadow: 0 8px 22px rgba(255, 215, 0, 0.7), inset 0 4px 12px rgba(255, 255, 255, 0.8);
+      transition: transform 0.15s ease;
     }
 
     .spin-btn:active:not(:disabled) {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     .spin-btn:disabled {
       cursor: not-allowed;
-      filter: brightness(0.85);
+      filter: brightness(0.88);
     }
 
     /* 跑馬燈小燈泡 */
     .bulb {
       position: absolute;
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background-color: #fff;
       box-shadow: 0 0 8px #fff, 0 0 12px #ffea00;
@@ -168,8 +173,7 @@
     /* 彩帶畫布 */
     #confettiCanvas {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
@@ -182,6 +186,7 @@
       inset: 0;
       background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -201,14 +206,13 @@
       background: linear-gradient(180deg, #fffdf7 0%, #ffefc2 100%);
       border: 6px solid #e6b800;
       border-radius: 28px;
-      padding: 35px 30px;
-      width: 90%;
-      max-width: 400px;
+      padding: 35px 25px;
+      width: 88%;
+      max-width: 380px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.6);
       transform: scale(0.7);
       transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      position: relative;
     }
 
     .modal-overlay.show .modal-card {
@@ -225,7 +229,6 @@
       display: inline-block;
       margin-bottom: 15px;
       letter-spacing: 2px;
-      box-shadow: 0 4px 10px rgba(217, 28, 36, 0.3);
     }
 
     .prize-icon {
@@ -241,7 +244,7 @@
     }
 
     .prize-title {
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       font-weight: 900;
       color: #b30009;
       margin-bottom: 25px;
@@ -254,33 +257,23 @@
       border: none;
       border-radius: 50px;
       padding: 12px 40px;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 5px 15px rgba(230, 92, 0, 0.4);
-      transition: transform 0.15s ease;
-    }
-
-    .close-btn:hover {
-      transform: scale(1.05);
     }
 
     /* 音效開關 */
     .sound-toggle {
-      margin-top: 22px;
+      margin-top: 24px;
       background: rgba(255, 255, 255, 0.85);
       border: 2px solid #d49b1a;
       border-radius: 20px;
-      padding: 6px 16px;
+      padding: 6px 18px;
       font-size: 0.95rem;
       font-weight: 700;
       color: #7a4900;
       cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .sound-toggle:hover {
-      background: #fff;
     }
   </style>
 </head>
@@ -290,9 +283,9 @@
     <h1>🎉 歡樂幸運抽獎 🎉</h1>
   </div>
 
-  <div class="wheel-wrapper" id="wheelWrapper">
+  <div class="wheel-wrapper">
     <div class="outer-rim" id="outerRim"></div>
-    
+
     <!-- 頂部紅色指針 -->
     <div class="pointer" id="pointer">
       <svg viewBox="0 0 50 65">
@@ -301,7 +294,10 @@
       </svg>
     </div>
 
-    <canvas id="wheelCanvas" width="600" height="600"></canvas>
+    <!-- SVG 向量轉盤 -->
+    <div class="wheel-svg-box">
+      <svg id="wheelSvg" viewBox="0 0 600 600"></svg>
+    </div>
 
     <button class="spin-btn" id="spinBtn">
       <span>立即</span>
@@ -311,7 +307,6 @@
 
   <button class="sound-toggle" id="soundToggle">🔊 音效：開啟</button>
 
-  <!-- 內建彩帶畫布 -->
   <canvas id="confettiCanvas"></canvas>
 
   <!-- 中獎彈出視窗 -->
@@ -325,7 +320,7 @@
   </div>
 
   <script>
-    // 1. 圖片中的 12 項獎品清單
+    // 1. 12 項獎品清單
     const prizes = [
       { name: "黑糖珍珠撞奶", icon: "🧋", color: "#d91c24", textColor: "#ffffff" },
       { name: "琥珀小葉紅茶", icon: "🍹", color: "#fff5d6", textColor: "#9e0b12" },
@@ -341,8 +336,7 @@
       { name: "統一集團通用禮券", icon: "🎫", color: "#fff5d6", textColor: "#9e0b12" }
     ];
 
-    const canvas = document.getElementById("wheelCanvas");
-    const ctx = canvas.getContext("2d");
+    const wheelSvg = document.getElementById("wheelSvg");
     const spinBtn = document.getElementById("spinBtn");
     const pointer = document.getElementById("pointer");
     const modalOverlay = document.getElementById("modalOverlay");
@@ -352,12 +346,12 @@
     const soundToggle = document.getElementById("soundToggle");
 
     const numPrizes = prizes.length;
-    const arcSize = (2 * Math.PI) / numPrizes;
-    let currentRotation = 0;
+    const degPerSlice = 360 / numPrizes;
+    let currentDeg = 0;
     let isSpinning = false;
     let soundEnabled = true;
 
-    // 2. 初始化外框跑馬燈燈泡
+    // 2. 建立外框跑馬燈
     function createBulbs() {
       const outerRim = document.getElementById("outerRim");
       const bulbCount = 24;
@@ -368,62 +362,50 @@
         const radiusPercent = 47;
         const x = 50 + radiusPercent * Math.cos(angle);
         const y = 50 + radiusPercent * Math.sin(angle);
-        bulb.style.left = `calc(${x}% - 6px)`;
-        bulb.style.top = `calc(${y}% - 6px)`;
+        bulb.style.left = `calc(${x}% - 5.5px)`;
+        bulb.style.top = `calc(${y}% - 5.5px)`;
         outerRim.appendChild(bulb);
       }
     }
 
-    // 3. 繪製轉盤內容
-    function drawWheel() {
-      const centerX = canvas.width / 2;
-      const centerY = canvas.height / 2;
-      const radius = canvas.width / 2;
+    // 3. 建立 SVG 轉盤扇形與獎品文字
+    function buildSvgWheel() {
+      const cx = 300;
+      const cy = 300;
+      const r = 300;
+      let svgHTML = "";
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      prizes.forEach((prize, i) => {
+        const startDeg = i * degPerSlice;
+        const endDeg = startDeg + degPerSlice;
+        const startRad = (startDeg * Math.PI) / 180;
+        const endRad = (endDeg * Math.PI) / 180;
 
-      for (let i = 0; i < numPrizes; i++) {
-        const startAngle = currentRotation + i * arcSize;
-        const endAngle = startAngle + arcSize;
-        const prize = prizes[i];
+        const x1 = cx + r * Math.cos(startRad);
+        const y1 = cy + r * Math.sin(startRad);
+        const x2 = cx + r * Math.cos(endRad);
+        const y2 = cy + r * Math.sin(endRad);
 
-        // 畫扇形
-        ctx.beginPath();
-        ctx.moveTo(centerX, centerY);
-        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-        ctx.closePath();
-        ctx.fillStyle = prize.color;
-        ctx.fill();
+        const midDeg = startDeg + degPerSlice / 2;
+        const fontSize = prize.name.length >= 7 ? 15 : 18;
 
-        // 扇形金色邊線
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#e6b800";
-        ctx.stroke();
+        svgHTML += `
+          <g>
+            <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+                  fill="${prize.color}" stroke="#e6b800" stroke-width="2.5"/>
+            <g transform="translate(${cx}, ${cy}) rotate(${midDeg})">
+              <text x="252" y="0" font-size="28" text-anchor="middle" dominant-baseline="central">${prize.icon}</text>
+              <text x="218" y="0" fill="${prize.textColor}" font-size="${fontSize}" font-weight="900"
+                    text-anchor="end" dominant-baseline="central">${prize.name}</text>
+            </g>
+          </g>
+        `;
+      });
 
-        // 繪製文字與圖示
-        ctx.save();
-        ctx.translate(centerX, centerY);
-        ctx.rotate(startAngle + arcSize / 2);
-
-        // 圖示 (靠近外緣)
-        ctx.font = "30px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(prize.icon, radius * 0.83, 0);
-
-        // 獎品名稱
-        ctx.fillStyle = prize.textColor;
-        ctx.font = prize.name.length >= 7
-          ? "bold 15px 'Microsoft JhengHei', sans-serif"
-          : "bold 18px 'Microsoft JhengHei', sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(prize.name, radius * 0.71, 1);
-
-        ctx.restore();
-      }
+      wheelSvg.innerHTML = svgHTML;
     }
 
-    // 4. Web Audio API 合成歡樂音效
+    // 4. Web Audio API 音效
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx;
 
@@ -431,6 +413,7 @@
       if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "triangle";
@@ -449,6 +432,7 @@
       if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
         const notes = [523.25, 659.25, 783.99, 1046.50];
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
@@ -466,7 +450,7 @@
       } catch (e) {}
     }
 
-    // 5. 純原生內建彩帶煙火特效（無需外部網路）
+    // 5. 彩帶特效
     function launchConfetti() {
       const cCanvas = document.getElementById("confettiCanvas");
       const cCtx = cCanvas.getContext("2d");
@@ -476,13 +460,13 @@
       const colors = ["#ff1e56", "#ffac41", "#ffd700", "#32e0c4", "#ff6f91", "#ffffff"];
       const particles = [];
 
-      for (let i = 0; i < 130; i++) {
+      for (let i = 0; i < 120; i++) {
         particles.push({
           x: cCanvas.width / 2,
           y: cCanvas.height * 0.55,
-          vx: (Math.random() - 0.5) * 18,
-          vy: (Math.random() - 1.1) * 18,
-          size: Math.random() * 9 + 5,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 1.1) * 16,
+          size: Math.random() * 8 + 5,
           color: colors[Math.floor(Math.random() * colors.length)],
           rotation: Math.random() * 360,
           vRot: (Math.random() - 0.5) * 12
@@ -496,7 +480,7 @@
         particles.forEach((p) => {
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.45; // 重力
+          p.vy += 0.45;
           p.vx *= 0.98;
           p.rotation += p.vRot;
 
@@ -521,19 +505,24 @@
       requestAnimationFrame(updateConfetti);
     }
 
-    // 6. 抽獎旋轉邏輯
+    // 6. 抽獎旋轉動畫
     function spin() {
       if (isSpinning) return;
       isSpinning = true;
       spinBtn.disabled = true;
 
-      const extraSpins = (6 + Math.floor(Math.random() * 5)) * 2 * Math.PI;
-      const randomOffset = Math.random() * 2 * Math.PI;
-      const targetRotation = currentRotation + extraSpins + randomOffset;
+      // 行動裝置需在使用者點擊當下解鎖音效上下文
+      if (soundEnabled && !audioCtx) {
+        try { audioCtx = new AudioCtx(); } catch (e) {}
+      }
+
+      const extraSpins = (6 + Math.floor(Math.random() * 5)) * 360;
+      const randomOffset = Math.random() * 360;
+      const targetDeg = currentDeg + extraSpins + randomOffset;
 
       const duration = 5000;
       const startTime = performance.now();
-      const startRotation = currentRotation;
+      const startDeg = currentDeg;
       let lastSectorIndex = -1;
 
       function animate(now) {
@@ -541,12 +530,13 @@
         const progress = Math.min(elapsed / duration, 1);
 
         const easeOut = 1 - Math.pow(1 - progress, 4);
-        currentRotation = startRotation + (targetRotation - startRotation) * easeOut;
+        currentDeg = startDeg + (targetDeg - startDeg) * easeOut;
 
-        drawWheel();
+        wheelSvg.style.transform = `rotate(${currentDeg}deg)`;
 
-        const pointerAngle = (1.5 * Math.PI - (currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-        const currentSectorIndex = Math.floor(pointerAngle / arcSize) % numPrizes;
+        // 頂部指針位於 270 度位置，換算目前指到的扇形索引
+        const pointerAngle = (270 - (currentDeg % 360) + 360) % 360;
+        const currentSectorIndex = Math.floor(pointerAngle / degPerSlice) % numPrizes;
 
         if (currentSectorIndex !== lastSectorIndex) {
           playTickSound();
@@ -578,7 +568,6 @@
       modalOverlay.classList.add("show");
     }
 
-    // 事件綁定
     spinBtn.addEventListener("click", spin);
     closeModalBtn.addEventListener("click", () => {
       modalOverlay.classList.remove("show");
@@ -591,9 +580,9 @@
       soundToggle.textContent = soundEnabled ? "🔊 音效：開啟" : "🔇 音效：靜音";
     });
 
-    // 啟動初始化
+    // 初始化
     createBulbs();
-    drawWheel();
+    buildSvgWheel();
   </script>
 </body>
 </html>
