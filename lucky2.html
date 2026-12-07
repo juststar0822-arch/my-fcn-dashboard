@@ -29,7 +29,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px 60px;
+      justify-content: center;
+      padding: 24px 16px 48px;
     }
 
     .container {
@@ -40,17 +41,18 @@
     /* 標題區塊 */
     header {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       position: relative;
     }
 
     header h1 {
-      font-size: clamp(1.75rem, 4vw, 2.3rem);
+      font-size: clamp(2rem, 5vw, 2.75rem);
       color: var(--red-dark);
-      letter-spacing: 2px;
+      letter-spacing: 3px;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
     }
 
     .sound-btn {
@@ -61,8 +63,9 @@
       background: #fff;
       border: 1.5px solid #e5d0b5;
       border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
       color: #6b4c3b;
       transition: all 0.2s;
@@ -75,10 +78,10 @@
     /* 控制面板 */
     .control-card {
       background: #ffffff;
-      border-radius: 20px;
-      padding: 22px 24px;
-      box-shadow: 0 10px 30px rgba(142, 14, 24, 0.08);
-      border: 1px solid rgba(201, 147, 18, 0.25);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 36px rgba(142, 14, 24, 0.1);
+      border: 2px solid rgba(201, 147, 18, 0.3);
       margin-bottom: 24px;
     }
 
@@ -88,31 +91,31 @@
       align-items: center;
       justify-content: center;
       gap: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
 
     .input-label {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 1.2rem;
+      font-weight: 800;
       color: var(--red-dark);
     }
 
     .stepper {
       display: inline-flex;
       align-items: center;
-      border: 2px solid var(--red-main);
-      border-radius: 12px;
+      border: 2.5px solid var(--red-main);
+      border-radius: 14px;
       overflow: hidden;
       background: #fff;
     }
 
     .stepper button {
-      width: 42px;
-      height: 44px;
+      width: 48px;
+      height: 50px;
       border: none;
       background: #fff5f5;
       color: var(--red-main);
-      font-size: 1.4rem;
+      font-size: 1.6rem;
       font-weight: bold;
       cursor: pointer;
       transition: background 0.15s;
@@ -123,12 +126,12 @@
     }
 
     .stepper input {
-      width: 76px;
-      height: 44px;
+      width: 88px;
+      height: 50px;
       border: none;
       text-align: center;
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 1.5rem;
+      font-weight: 800;
       color: var(--text-dark);
       outline: none;
       -moz-appearance: textfield;
@@ -143,19 +146,19 @@
     .quick-pills {
       display: flex;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 22px;
     }
 
     .pill {
-      padding: 5px 14px;
+      padding: 7px 16px;
       border-radius: 999px;
-      border: 1px solid #e2c799;
+      border: 1.5px solid #e2c799;
       background: #fffaf0;
       color: #8c5a19;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.95rem;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -168,31 +171,31 @@
 
     .action-buttons {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       justify-content: center;
       flex-wrap: wrap;
     }
 
     .btn-draw {
       flex: 1;
-      min-width: 190px;
-      max-width: 280px;
-      padding: 14px 28px;
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 1px;
+      min-width: 220px;
+      max-width: 320px;
+      padding: 16px 32px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
       color: #fff;
       background: linear-gradient(135deg, var(--red-bright) 0%, var(--red-dark) 100%);
-      border: 2px solid var(--gold-main);
-      border-radius: 14px;
+      border: 2.5px solid var(--gold-main);
+      border-radius: 16px;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(200, 29, 37, 0.3);
+      box-shadow: 0 8px 22px rgba(200, 29, 37, 0.32);
       transition: transform 0.15s, box-shadow 0.15s;
     }
 
     .btn-draw:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(200, 29, 37, 0.4);
+      box-shadow: 0 10px 26px rgba(200, 29, 37, 0.42);
     }
 
     .btn-draw:active {
@@ -200,13 +203,13 @@
     }
 
     .btn-reset {
-      padding: 14px 22px;
-      font-size: 1rem;
+      padding: 16px 26px;
+      font-size: 1.1rem;
       font-weight: 700;
       color: #6b4c3b;
       background: #f3ece4;
       border: 1.5px solid #d8c7b6;
-      border-radius: 14px;
+      border-radius: 16px;
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -216,294 +219,550 @@
       color: #3d281d;
     }
 
-    /* 紅包網格區域 */
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 18px 16px;
-      margin-bottom: 28px;
+    /* 主畫面留存結果區（關閉中央舞台後仍可查看） */
+    .main-result-section {
+      display: none;
+      margin-top: 8px;
     }
 
-    /* 單個紅包外框（預留上方獎金卡滑出空間） */
-    .env-slot {
-      height: 198px;
+    .main-result-section.active {
+      display: block;
+    }
+
+    .main-summary-banner {
+      background: linear-gradient(135deg, #9e0b16 0%, #68070e 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      border: 2.5px solid var(--gold-main);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(142, 14, 24, 0.22);
+    }
+
+    .main-summary-total {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .main-summary-total span {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--gold-main);
+      margin-left: 6px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      background: linear-gradient(160deg, #d9232e 0%, #9e0b16 100%);
+      border: 2px solid #e6b83a;
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(142, 14, 24, 0.16);
+    }
+
+    .mini-card.prize-200 {
+      background: linear-gradient(160deg, #ff9f1c 0%, #c81d25 55%, #800912 100%);
+      border: 2.5px solid #fff099;
+    }
+
+    .mini-card.prize-100 {
+      background: linear-gradient(160deg, #e63946 0%, #a8101b 100%);
+      border: 2px solid #ffe066;
+    }
+
+    .mini-card .m-idx {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .mini-card .m-val {
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+
+    .mini-card.prize-200 .m-val {
+      color: #fff3b0;
+    }
+
+    /* =========================================================
+       螢幕正中央・超大紅包開獎舞台 (Center Spotlight Overlay)
+       ========================================================= */
+    .stage-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(65, 8, 14, 0.9) 0%, rgba(20, 3, 5, 0.94) 100%);
+      backdrop-filter: blur(8px);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .stage-overlay.active {
+      display: flex;
+      animation: overlayFade 0.25s ease forwards;
+    }
+
+    @keyframes overlayFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .stage-center {
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    /* 進度標題（第 X / N 包） */
+    .stage-progress {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(244, 196, 48, 0.6);
+      color: var(--gold-light);
+      padding: 8px 24px;
+      border-radius: 999px;
+      font-size: clamp(1.05rem, 3vw, 1.3rem);
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 超大紅包舞台槽（預留上方獎金卡彈出空間） */
+    .hero-slot {
+      width: 100%;
+      height: clamp(350px, 56vh, 430px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       position: relative;
+      margin-bottom: 18px;
     }
 
-    .envelope {
-      width: 100%;
-      height: 136px;
+    /* 背後金色光芒 */
+    .hero-aura {
+      position: absolute;
+      width: clamp(320px, 75vw, 480px);
+      height: clamp(320px, 75vw, 480px);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -45%);
+      background: radial-gradient(circle, rgba(255, 215, 0, 0.38) 0%, rgba(230, 57, 70, 0.12) 45%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+
+    .hero-aura.jackpot {
+      background: radial-gradient(circle, rgba(255, 230, 80, 0.68) 0%, rgba(255, 159, 28, 0.25) 48%, transparent 72%);
+      transform: translate(-50%, -45%) scale(1.25);
+    }
+
+    /* 超大立體紅包本體 */
+    .hero-envelope {
+      width: clamp(250px, 66vw, 320px);
+      height: clamp(210px, 52vw, 260px);
       position: relative;
-      perspective: 900px;
+      perspective: 1200px;
       transform-origin: bottom center;
     }
 
-    /* 開獎前搖晃動畫 */
-    .envelope.shaking {
-      animation: envShake 0.45s ease-in-out;
+    .hero-envelope.shaking {
+      animation: heroShake 0.42s ease-in-out infinite;
     }
 
-    @keyframes envShake {
+    @keyframes heroShake {
       0%, 100% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-5deg) scale(1.03); }
-      40% { transform: rotate(5deg) scale(1.03); }
-      60% { transform: rotate(-4deg) scale(1.02); }
-      80% { transform: rotate(4deg) scale(1.02); }
+      20% { transform: rotate(-5deg) scale(1.04); }
+      40% { transform: rotate(5deg) scale(1.04); }
+      60% { transform: rotate(-4deg) scale(1.03); }
+      80% { transform: rotate(4deg) scale(1.03); }
     }
 
-    /* 紅包內袋底層 */
-    .env-back {
+    .hero-back {
       position: absolute;
       inset: 0;
       background: linear-gradient(180deg, #6e0710 0%, #990c17 100%);
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(142, 14, 24, 0.22);
+      border-radius: 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
       z-index: 1;
     }
 
-    /* 裡面的獎金卡 */
-    .prize-slip {
+    /* 彈出的超大獎金卡 */
+    .hero-slip {
       position: absolute;
-      left: 8%;
-      width: 84%;
-      height: 118px;
-      bottom: 10px;
-      background: linear-gradient(180deg, #ffffff 0%, #fff6d6 100%);
-      border: 2px solid #e6b83a;
-      border-radius: 10px;
+      left: 7%;
+      width: 86%;
+      height: clamp(190px, 46vw, 230px);
+      bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff4cc 100%);
+      border: 3.5px solid #f4c430;
+      border-radius: 16px;
       z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      transform: translateY(0);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+      padding-top: 18px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      transform: translateY(0) scale(0.95);
+      transition: transform 0.5s cubic-bezier(0.18, 1.15, 0.35, 1), box-shadow 0.4s;
     }
 
-    /* 紅包打開後，獎金卡往上抽出 */
-    .envelope.open .prize-slip {
-      transform: translateY(-58px);
-      box-shadow: 0 8px 20px rgba(201, 147, 18, 0.35);
+    .hero-envelope.open .hero-slip {
+      transform: translateY(clamp(-115px, -26vw, -145px)) scale(1);
+      box-shadow: 0 14px 40px rgba(255, 215, 0, 0.55);
     }
 
-    /* $200 頭獎金卡特效 */
-    .envelope.prize-200 .prize-slip {
-      background: linear-gradient(180deg, #fffbe6 0%, #ffe066 100%);
-      border: 2.5px solid #ff9f1c;
+    .hero-envelope.prize-200 .hero-slip {
+      background: linear-gradient(180deg, #fffdf0 0%, #ffdf5d 100%);
+      border: 4px solid #ff9f1c;
     }
 
-    .envelope.open.prize-200 .prize-slip {
-      box-shadow: 0 0 22px rgba(255, 183, 3, 0.85);
+    .hero-envelope.open.prize-200 .hero-slip {
+      box-shadow: 0 0 45px rgba(255, 215, 0, 0.95);
     }
 
-    /* $100 獎金卡特效 */
-    .envelope.prize-100 .prize-slip {
-      background: linear-gradient(180deg, #ffffff 0%, #ffedd8 100%);
-      border: 2px solid #f4a261;
+    .hero-envelope.prize-100 .hero-slip {
+      background: linear-gradient(180deg, #ffffff 0%, #ffe8cc 100%);
+      border: 4px solid #f4a261;
     }
 
-    .slip-amount {
-      font-size: 1.65rem;
+    .hero-amount {
+      font-size: clamp(3.3rem, 11vw, 4.6rem);
       font-weight: 900;
       color: var(--red-dark);
-      line-height: 1.1;
-      letter-spacing: -0.5px;
+      line-height: 1.05;
+      letter-spacing: -1px;
     }
 
-    .envelope.prize-200 .slip-amount {
+    .hero-envelope.prize-200 .hero-amount {
       color: #b5171e;
-      font-size: 1.8rem;
-      text-shadow: 0 1px 0 #fff;
+      font-size: clamp(3.6rem, 12vw, 5rem);
+      text-shadow: 0 2px 0 #fff;
     }
 
-    .slip-tag {
-      margin-top: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
+    .hero-tag {
+      margin-top: 8px;
+      font-size: clamp(0.95rem, 2.8vw, 1.15rem);
+      font-weight: 800;
+      padding: 4px 16px;
       border-radius: 999px;
       background: #f5e6c8;
       color: #7a4900;
+      letter-spacing: 1px;
     }
 
-    .envelope.prize-200 .slip-tag {
+    .hero-envelope.prize-200 .hero-tag {
       background: linear-gradient(135deg, #e63946, #b5171e);
       color: #fff3b0;
     }
 
-    .envelope.prize-100 .slip-tag {
+    .hero-envelope.prize-100 .hero-tag {
       background: #ffe0b2;
       color: #8c3b00;
     }
 
-    /* 紅包前袋（遮住獎金卡下半部，營造抽出立體感） */
-    .env-front {
+    /* 紅包前袋 */
+    .hero-front {
       position: absolute;
       inset: 0;
       z-index: 3;
-      border-radius: 12px;
+      border-radius: 20px;
       overflow: hidden;
       pointer-events: none;
     }
 
-    .env-front svg {
+    .hero-front svg {
       width: 100%;
       height: 100%;
       display: block;
     }
 
-    .env-number {
+    .hero-label {
       position: absolute;
-      bottom: 10px;
+      bottom: 18px;
       left: 0;
       right: 0;
       text-align: center;
       z-index: 4;
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: clamp(1.05rem, 3vw, 1.25rem);
+      font-weight: 800;
       color: var(--gold-light);
-      letter-spacing: 1px;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      letter-spacing: 2px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
       pointer-events: none;
     }
 
-    /* 紅包上蓋（可 3D 掀開） */
-    .env-flap {
+    /* 紅包上蓋 */
+    .hero-flap {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
-      height: 68px;
+      height: 52%;
       transform-origin: top center;
       transform: rotateX(0deg);
-      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.16s;
+      transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.15s;
       z-index: 4;
       pointer-events: none;
     }
 
-    .env-flap svg {
+    .hero-flap svg {
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.35));
     }
 
-    .envelope.open .env-flap {
+    .hero-envelope.open .hero-flap {
       transform: rotateX(180deg);
       z-index: 1;
     }
 
-    /* 中央金色「福」字封口 */
-    .env-seal {
+    /* 中央大「福」字金印 */
+    .hero-seal {
       position: absolute;
-      top: 52px;
+      top: 40%;
       left: 50%;
       transform: translate(-50%, -50%) scale(1);
-      width: 38px;
-      height: 38px;
+      width: clamp(62px, 15vw, 76px);
+      height: clamp(62px, 15vw, 76px);
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fff6cc, #e0a81e);
-      border: 2px solid #fff3b0;
+      background: radial-gradient(circle at 30% 30%, #fff8d6, #e0a81e);
+      border: 3px solid #fff3b0;
       color: #7a4900;
       font-weight: 900;
-      font-size: 1rem;
+      font-size: clamp(1.6rem, 4vw, 2rem);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
       z-index: 5;
-      transition: transform 0.28s ease, opacity 0.22s ease;
+      transition: transform 0.25s ease, opacity 0.2s ease;
       pointer-events: none;
     }
 
-    .envelope.open .env-seal {
+    .hero-envelope.open .hero-seal {
       transform: translate(-50%, -50%) scale(0);
       opacity: 0;
     }
 
-    /* 最後顯示的合計總獎金面板 */
-    .final-summary {
-      display: none;
-      background: linear-gradient(135deg, #9e0b16 0%, #68070e 100%);
-      color: #fff;
-      border-radius: 22px;
-      padding: 26px 24px;
-      text-align: center;
-      border: 3px solid var(--gold-main);
-      box-shadow: 0 12px 32px rgba(142, 14, 24, 0.28);
-      animation: summaryPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    /* 已開出紀錄小標籤列 */
+    .opened-ticker {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-height: 76px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      padding: 4px;
     }
 
-    .final-summary.active {
+    .ticker-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(244, 196, 48, 0.45);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      animation: chipPop 0.25s ease;
+    }
+
+    .ticker-chip.p200 {
+      background: rgba(244, 196, 48, 0.35);
+      border-color: #ffe066;
+      color: #fff3b0;
+    }
+
+    @keyframes chipPop {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .btn-skip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #f5e6d3;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-skip:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* =========================================================
+       中央最終合計總金額卡片 (Final Total Center Modal)
+       ========================================================= */
+    .final-modal {
+      display: none;
+      width: 100%;
+      background: linear-gradient(155deg, #b3121d 0%, #6e0710 100%);
+      border: 3.5px solid var(--gold-main);
+      border-radius: 28px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(244, 196, 48, 0.35);
+      animation: modalZoom 0.45s cubic-bezier(0.2, 1.1, 0.35, 1) forwards;
+    }
+
+    .final-modal.active {
       display: block;
     }
 
-    @keyframes summaryPop {
-      from {
-        opacity: 0;
-        transform: translateY(20px) scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    @keyframes modalZoom {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
     }
 
-    .summary-title {
-      font-size: 1.05rem;
+    .final-subtitle {
+      font-size: clamp(1.1rem, 3.2vw, 1.4rem);
+      font-weight: 800;
       color: var(--gold-light);
-      letter-spacing: 1.5px;
-      margin-bottom: 6px;
-      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
     }
 
-    .summary-total {
-      font-size: clamp(2.1rem, 5vw, 2.8rem);
+    .final-total-num {
+      font-size: clamp(3.4rem, 11vw, 5rem);
       font-weight: 900;
       color: var(--gold-main);
-      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-      margin-bottom: 14px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      line-height: 1.1;
+      margin-bottom: 18px;
     }
 
-    .summary-breakdown {
+    .final-badges {
       display: flex;
       justify-content: center;
       gap: 10px;
       flex-wrap: wrap;
+      margin-bottom: 22px;
     }
 
     .badge {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(244, 196, 48, 0.45);
-      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1.5px solid rgba(244, 196, 48, 0.55);
+      padding: 7px 16px;
       border-radius: 999px;
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 1rem;
+      font-weight: 700;
       color: #fff;
     }
 
     .badge.top-prize {
-      background: rgba(244, 196, 48, 0.28);
+      background: rgba(244, 196, 48, 0.3);
       color: var(--gold-light);
       border-color: var(--gold-main);
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 46px 16px;
-      color: #9e7b66;
-      font-size: 1rem;
+    /* 彈窗內的紅包明細一覽 */
+    .modal-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 14px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+
+    .modal-mini-env {
+      background: linear-gradient(160deg, #d9232e, #9e0b16);
+      border: 1.5px solid #e6b83a;
+      border-radius: 10px;
+      padding: 8px 4px;
+      color: #fff;
+    }
+
+    .modal-mini-env.prize-200 {
+      background: linear-gradient(160deg, #ff9f1c, #c81d25);
+      border: 2px solid #fff099;
+    }
+
+    .modal-mini-env .idx {
+      font-size: 0.72rem;
+      color: var(--gold-light);
+    }
+
+    .modal-mini-env .amt {
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-confirm {
+      padding: 14px 36px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #5c2b00;
+      background: linear-gradient(180deg, #fff3b0 0%, #f4c430 100%);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .btn-confirm:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-modal-reset {
+      padding: 14px 26px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .btn-modal-reset:hover {
+      background: rgba(255, 255, 255, 0.28);
     }
 
     .prob-note {
       text-align: center;
-      margin-top: 28px;
-      font-size: 0.82rem;
+      margin-top: 24px;
+      font-size: 0.85rem;
       color: #8c6d5a;
     }
 
@@ -520,22 +779,13 @@
         transform: none;
         margin-top: 10px;
       }
-      .results-grid {
-        grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
-        gap: 14px 12px;
-      }
-      .env-slot {
-        height: 186px;
-      }
-      .envelope {
-        height: 126px;
-      }
     }
   </style>
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
 
+  <!-- 主控制畫面 -->
   <div class="container">
     <header>
       <h1>🧧 幸運抽紅包</h1>
@@ -562,20 +812,18 @@
       </div>
 
       <div class="action-buttons">
-        <button type="button" class="btn-draw" onclick="drawEnvelopes()">🧧 立即抽紅包</button>
+        <button type="button" class="btn-draw" onclick="startDraw()">🧧 立即抽紅包</button>
         <button type="button" class="btn-reset" onclick="resetAll()">🔄 重置</button>
       </div>
     </div>
 
-    <!-- 紅包開獎區 -->
-    <div class="results-grid" id="resultsGrid"></div>
-    <div class="empty-state" id="emptyState">輸入要抽取的紅包數量，按下「立即抽紅包」開始開獎！</div>
-
-    <!-- 全部開完後才顯示的合計金額區 -->
-    <div class="final-summary" id="finalSummary">
-      <div class="summary-title">🎊 全部紅包已開啟・合計獲得獎金 🎊</div>
-      <div class="summary-total" id="totalPrize">$0</div>
-      <div class="summary-breakdown" id="breakdown"></div>
+    <!-- 關閉中央舞台後，主畫面保留本次結果 -->
+    <div class="main-result-section" id="mainResultSection">
+      <div class="main-summary-banner">
+        <div class="main-summary-total">本次合計獎金：<span id="mainTotalText">$0</span></div>
+        <div class="final-badges" id="mainBadges" style="margin-bottom:0;"></div>
+      </div>
+      <div class="main-grid" id="mainGrid"></div>
     </div>
 
     <div class="prob-note">
@@ -583,9 +831,79 @@
     </div>
   </div>
 
+  <!-- 螢幕正中央・超大紅包開獎舞台 -->
+  <div class="stage-overlay" id="stageOverlay">
+    <div class="stage-center">
+
+      <!-- 階段一：逐包在中央開獎 -->
+      <div id="openingStage" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+        <div class="stage-progress" id="stageProgress">正在開啟：第 1 包 / 共 1 包</div>
+
+        <div class="hero-slot">
+          <div class="hero-aura" id="heroAura"></div>
+          <div class="hero-envelope" id="heroEnvelope">
+            <div class="hero-back"></div>
+
+            <div class="hero-slip">
+              <div class="hero-amount" id="heroAmount">$50</div>
+              <div class="hero-tag" id="heroTag">開運紅包</div>
+            </div>
+
+            <div class="hero-front">
+              <svg viewBox="0 0 320 260" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="heroPocketGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e63946"/>
+                    <stop offset="100%" stop-color="#9e0b16"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,42 L160,112 L320,42 L320,260 L0,260 Z" fill="url(#heroPocketGrad)" />
+                <path d="M0,42 L160,112 L320,42" fill="none" stroke="#f4c430" stroke-width="4" />
+              </svg>
+            </div>
+
+            <div class="hero-label" id="heroLabel">第 1 包</div>
+
+            <div class="hero-flap">
+              <svg viewBox="0 0 320 135" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="heroFlapGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff4d5a"/>
+                    <stop offset="100%" stop-color="#b3121d"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,0 L320,0 L320,28 L160,122 L0,28 Z" fill="url(#heroFlapGrad)" />
+                <path d="M0,28 L160,122 L320,28" fill="none" stroke="#f4c430" stroke-width="4" />
+              </svg>
+            </div>
+
+            <div class="hero-seal">福</div>
+          </div>
+        </div>
+
+        <div class="opened-ticker" id="openedTicker"></div>
+        <button type="button" class="btn-skip" id="skipBtn" onclick="skipToFinal()">⏩ 跳過動畫・直接看合計</button>
+      </div>
+
+      <!-- 階段二：全部開完後，中央顯示合計總獎金 -->
+      <div class="final-modal" id="finalModal">
+        <div class="final-subtitle">🎊 全部紅包已開啟・合計獲得獎金 🎊</div>
+        <div class="final-total-num" id="finalTotalNum">$0</div>
+        <div class="final-badges" id="finalBadges"></div>
+        <div class="modal-detail-grid" id="modalDetailGrid"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-confirm" onclick="closeStage()">✅ 確認完成</button>
+          <button type="button" class="btn-modal-reset" onclick="resetAll()">🔄 重新重置</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <script>
     let soundEnabled = true;
     let activeTimers = [];
+    let currentDrawResults = [];
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
@@ -608,7 +926,7 @@
       activeTimers = [];
     }
 
-    // 機率設定：$50 (7/10), $100 (2/10), $200 (1/10)
+    // 中獎池：$50 , $100 , $200 
     function getSinglePrize() {
       const rand = Math.random();
       if (rand < 0.7) return 50;
@@ -626,13 +944,13 @@
         osc.type = prize === 200 ? "triangle" : "sine";
         const baseFreq = prize === 200 ? 880 : prize === 100 ? 660 : 523.25;
         osc.frequency.setValueAtTime(baseFreq, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.14, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.28, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.23);
+        osc.stop(ctx.currentTime + 0.26);
       } catch (e) {}
     }
 
@@ -649,19 +967,19 @@
           const gain = ctx.createGain();
           osc.type = "triangle";
           osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
-          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.38);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.4);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(ctx.currentTime + i * 0.08);
-          osc.stop(ctx.currentTime + i * 0.08 + 0.4);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.42);
         });
       } catch (e) {}
     }
 
-    // 數字滾動加總動畫
+    // 總金額數字滾動特效
     function animateTotalNumber(targetAmount) {
-      const el = document.getElementById("totalPrize");
+      const el = document.getElementById("finalTotalNum");
       const duration = 550;
       const startTime = performance.now();
 
@@ -680,7 +998,7 @@
       requestAnimationFrame(update);
     }
 
-    function drawEnvelopes() {
+    function startDraw() {
       clearAllTimers();
 
       const input = document.getElementById("drawCount");
@@ -693,129 +1011,188 @@
         input.value = 100;
       }
 
-      const grid = document.getElementById("resultsGrid");
-      const emptyState = document.getElementById("emptyState");
-      const finalSummary = document.getElementById("finalSummary");
+      // 預先抽出全部結果
+      currentDrawResults = [];
+      for (let i = 0; i < count; i++) {
+        currentDrawResults.push(getSinglePrize());
+      }
 
-      grid.innerHTML = "";
-      emptyState.style.display = "none";
-      finalSummary.classList.remove("active");
+      // 顯示中央全螢幕舞台
+      const overlay = document.getElementById("stageOverlay");
+      const openingStage = document.getElementById("openingStage");
+      const finalModal = document.getElementById("finalModal");
+      const ticker = document.getElementById("openedTicker");
+      const skipBtn = document.getElementById("skipBtn");
+
+      ticker.innerHTML = "";
+      openingStage.style.display = "flex";
+      finalModal.classList.remove("active");
+      skipBtn.style.display = count > 1 ? "inline-block" : "none";
+      overlay.classList.add("active");
+
+      // 計算每包節奏（包數少時從容展示，包數多時自動加快）
+      const shakeTime = count <= 5 ? 380 : count <= 15 ? 260 : 170;
+      const holdOpenTime = count === 1 ? 1150 : count <= 5 ? 780 : count <= 15 ? 540 : 360;
+      const perEnvelopeTotal = shakeTime + holdOpenTime;
+
+      currentDrawResults.forEach((prize, index) => {
+        const startAt = index * perEnvelopeTotal;
+
+        // 步驟 A：切到第 index+1 包並搖晃蓄力
+        const t1 = setTimeout(() => {
+          const heroEnv = document.getElementById("heroEnvelope");
+          const heroAura = document.getElementById("heroAura");
+          const heroAmount = document.getElementById("heroAmount");
+          const heroTag = document.getElementById("heroTag");
+          const heroLabel = document.getElementById("heroLabel");
+          const progress = document.getElementById("stageProgress");
+
+          progress.textContent = `正在開啟：第 ${index + 1} 包 / 共 ${count} 包`;
+          heroLabel.textContent = `第 ${index + 1} 包`;
+
+          // 重置紅包為未開啟狀態
+          heroEnv.className = `hero-envelope prize-${prize} shaking`;
+          heroAura.classList.remove("jackpot");
+
+          heroAmount.textContent = `$${prize}`;
+          heroTag.textContent = prize === 200 ? "✨ 頭獎發發發 ✨" : prize === 100 ? "好運加倍" : "開運紅包";
+        }, startAt);
+
+        // 步驟 B：掀開紅包蓋、彈出獎金
+        const t2 = setTimeout(() => {
+          const heroEnv = document.getElementById("heroEnvelope");
+          const heroAura = document.getElementById("heroAura");
+
+          heroEnv.classList.remove("shaking");
+          heroEnv.classList.add("open");
+          playPopSound(prize);
+
+          if (prize === 200) {
+            heroAura.classList.add("jackpot");
+            launchConfetti(45);
+          }
+
+          // 若抽多包，在下方累積顯示已開出的紀錄小標籤
+          if (count > 1) {
+            const chip = document.createElement("span");
+            chip.className = `ticker-chip ${prize === 200 ? "p200" : ""}`;
+            chip.textContent = `#${index + 1} $${prize}`;
+            ticker.appendChild(chip);
+            ticker.scrollTop = ticker.scrollHeight;
+          }
+        }, startAt + shakeTime);
+
+        activeTimers.push(t1, t2);
+      });
+
+      // 步驟 C：全部紅包開完後，中央顯示合計總獎金
+      const finishAt = count * perEnvelopeTotal + 150;
+      const tFinish = setTimeout(() => {
+        showFinalSummary();
+      }, finishAt);
+      activeTimers.push(tFinish);
+    }
+
+    function skipToFinal() {
+      clearAllTimers();
+      showFinalSummary();
+    }
+
+    function showFinalSummary() {
+      const openingStage = document.getElementById("openingStage");
+      const finalModal = document.getElementById("finalModal");
+      const finalBadges = document.getElementById("finalBadges");
+      const modalDetailGrid = document.getElementById("modalDetailGrid");
 
       let total = 0;
       const counts = { 50: 0, 100: 0, 200: 0 };
-      const envelopes = [];
+      modalDetailGrid.innerHTML = "";
 
-      // 1. 先產生所有「未開啟」的紅包並搖晃
-      for (let i = 0; i < count; i++) {
-        const prize = getSinglePrize();
+      currentDrawResults.forEach((prize, idx) => {
         total += prize;
         counts[prize]++;
 
-        const tagText = prize === 200 ? "頭獎發發發" : prize === 100 ? "好運加倍" : "開運紅包";
-
-        const slot = document.createElement("div");
-        slot.className = "env-slot";
-
-        const env = document.createElement("div");
-        env.className = `envelope prize-${prize} shaking`;
-        env.innerHTML = `
-          <div class="env-back"></div>
-          <div class="prize-slip">
-            <div class="slip-amount">$${prize}</div>
-            <div class="slip-tag">${tagText}</div>
-          </div>
-          <div class="env-front">
-            <svg viewBox="0 0 160 136" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="pocketGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#d9232e"/>
-                  <stop offset="100%" stop-color="#9e0b16"/>
-                </linearGradient>
-              </defs>
-              <path d="M0,22 L80,58 L160,22 L160,136 L0,136 Z" fill="url(#pocketGrad)" />
-              <path d="M0,22 L80,58 L160,22" fill="none" stroke="#f4c430" stroke-width="2.5" />
-            </svg>
-          </div>
-          <div class="env-number">第 ${i + 1} 包</div>
-          <div class="env-flap">
-            <svg viewBox="0 0 160 68" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="flapGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#e63946"/>
-                  <stop offset="100%" stop-color="#b3121d"/>
-                </linearGradient>
-              </defs>
-              <path d="M0,0 L160,0 L160,14 L80,62 L0,14 Z" fill="url(#flapGrad)" />
-              <path d="M0,14 L80,62 L160,14" fill="none" stroke="#f4c430" stroke-width="2.5" />
-            </svg>
-          </div>
-          <div class="env-seal">福</div>
+        const item = document.createElement("div");
+        item.className = `modal-mini-env prize-${prize}`;
+        item.innerHTML = `
+          <div class="idx">第 ${idx + 1} 包</div>
+          <div class="amt">$${prize}</div>
         `;
-
-        slot.appendChild(env);
-        grid.appendChild(slot);
-        envelopes.push({ el: env, prize });
-      }
-
-      // 2. 依序開啟每個紅包（包數多時自動加快節奏，確保流暢不拖沓）
-      const startDelay = 420;
-      const stepDelay = Math.min(260, Math.max(70, Math.floor(2600 / count)));
-
-      envelopes.forEach((item, index) => {
-        const t = setTimeout(() => {
-          item.el.classList.remove("shaking");
-          item.el.classList.add("open");
-          playPopSound(item.prize);
-        }, startDelay + index * stepDelay);
-        activeTimers.push(t);
+        modalDetailGrid.appendChild(item);
       });
 
-      // 3. 全部紅包開完後，最後顯示合計總金額
-      const finishTime = startDelay + (count - 1) * stepDelay + 550;
-      const finishTimer = setTimeout(() => {
-        const breakdown = document.getElementById("breakdown");
-        breakdown.innerHTML = `
-          <span class="badge top-prize">$200 × ${counts[200]} 包</span>
-          <span class="badge">$100 × ${counts[100]} 包</span>
-          <span class="badge">$50 × ${counts[50]} 包</span>
-        `;
-        finalSummary.classList.add("active");
-        animateTotalNumber(total);
-        playFinishSound(counts[200] > 0);
+      const badgesHTML = `
+        <span class="badge top-prize">$200 × ${counts[200]} 包</span>
+        <span class="badge">$100 × ${counts[100]} 包</span>
+        <span class="badge">$50 × ${counts[50]} 包</span>
+      `;
+      finalBadges.innerHTML = badgesHTML;
 
-        if (counts[200] > 0) {
-          launchConfetti();
-        }
-      }, finishTime);
-      activeTimers.push(finishTimer);
+      openingStage.style.display = "none";
+      finalModal.classList.add("active");
+
+      animateTotalNumber(total);
+      playFinishSound(counts[200] > 0);
+      if (counts[200] > 0) {
+        launchConfetti(80);
+      }
+
+      // 同步更新主畫面背景的留存結果
+      updateMainPageResults(total, badgesHTML);
+    }
+
+    function updateMainPageResults(total, badgesHTML) {
+      const section = document.getElementById("mainResultSection");
+      const mainGrid = document.getElementById("mainGrid");
+      document.getElementById("mainTotalText").textContent = `$${total.toLocaleString()}`;
+      document.getElementById("mainBadges").innerHTML = badgesHTML;
+
+      mainGrid.innerHTML = "";
+      currentDrawResults.forEach((prize, idx) => {
+        const card = document.createElement("div");
+        card.className = `mini-card prize-${prize}`;
+        card.innerHTML = `
+          <div class="m-idx">第 ${idx + 1} 包</div>
+          <div class="m-val">$${prize}</div>
+        `;
+        mainGrid.appendChild(card);
+      });
+
+      section.classList.add("active");
+    }
+
+    function closeStage() {
+      clearAllTimers();
+      document.getElementById("stageOverlay").classList.remove("active");
     }
 
     function resetAll() {
       clearAllTimers();
-      document.getElementById("resultsGrid").innerHTML = "";
-      document.getElementById("finalSummary").classList.remove("active");
-      document.getElementById("emptyState").style.display = "block";
+      currentDrawResults = [];
+      document.getElementById("stageOverlay").classList.remove("active");
+      document.getElementById("mainResultSection").classList.remove("active");
+      document.getElementById("mainGrid").innerHTML = "";
       document.getElementById("drawCount").value = 1;
     }
 
-    // 抽中 $200 時施放彩帶
-    function launchConfetti() {
+    // 彩帶特效
+    function launchConfetti(pieceCount = 70) {
       const canvas = document.getElementById("confettiCanvas");
       const ctx = canvas.getContext("2d");
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
       const colors = ["#f4c430", "#e63946", "#ff9f1c", "#fff3b0", "#ff595e"];
-      const pieces = Array.from({ length: 75 }, () => ({
+      const pieces = Array.from({ length: pieceCount }, () => ({
         x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 120,
-        w: 8 + Math.random() * 6,
-        h: 5 + Math.random() * 5,
+        y: -20 - Math.random() * 100,
+        w: 9 + Math.random() * 6,
+        h: 6 + Math.random() * 5,
         color: colors[Math.floor(Math.random() * colors.length)],
-        vy: 3 + Math.random() * 4,
-        vx: (Math.random() - 0.5) * 3,
+        vy: 3.5 + Math.random() * 4.5,
+        vx: (Math.random() - 0.5) * 3.5,
         rot: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 10
+        vRot: (Math.random() - 0.5) * 12
       }));
 
       let frame = 0;
@@ -833,7 +1210,7 @@
           ctx.restore();
         });
         frame++;
-        if (frame < 110) {
+        if (frame < 105) {
           requestAnimationFrame(animate);
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
