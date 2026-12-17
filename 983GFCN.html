@@ -3,15 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FCN 到期股票承接暨投資損益分析</title>
+
+<title>FCN 到期股票承接暨投資損益分析系統</title>
 
 <style>
+
 :root {
     --navy: #142e4c;
     --gold: #b69a60;
-    --bg: #f0f3f7;
+    --background: #edf1f6;
     --red: #c62828;
     --green: #16834b;
+    --border: #d5dde7;
 }
 
 * {
@@ -20,25 +23,26 @@
 
 body {
     margin: 0;
-    background: var(--bg);
+    background: var(--background);
     color: #263445;
     font-family: "Microsoft JhengHei",
-                 "PingFang TC", sans-serif;
+                 "PingFang TC",
+                 sans-serif;
     font-variant-numeric: tabular-nums;
 }
 
 .container {
-    max-width: 1100px;
-    margin: 25px auto;
-    padding: 15px;
+    width: 97%;
+    max-width: 1500px;
+    margin: 30px auto;
 }
 
 .panel {
     background: white;
-    padding: 28px;
-    border-radius: 12px;
-    margin-bottom: 25px;
-    box-shadow: 0 3px 15px #0000000a;
+    padding: 35px;
+    border-radius: 14px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 18px #0000000d;
 }
 
 h1, h2, h3 {
@@ -47,50 +51,72 @@ h1, h2, h3 {
 
 h2 {
     color: var(--navy);
+    font-size: 30px;
+}
+
+.form-description {
+    color: #687587;
+    font-size: 17px;
+    margin-bottom: 25px;
+    line-height: 1.7;
 }
 
 .form-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
 }
 
 label {
     display: block;
-    font-size: 14px;
+    font-size: 20px;
     font-weight: bold;
-    margin-bottom: 7px;
+    margin-bottom: 10px;
 }
 
 input, select {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #ccd4df;
-    border-radius: 6px;
-    font-size: 16px;
+    padding: 15px;
+    border: 1px solid #c5cfdb;
+    border-radius: 7px;
+    font-size: 21px;
     background: #fafbfd;
+    color: #263445;
 }
 
 input:focus, select:focus {
     outline: 2px solid var(--gold);
 }
 
+input::placeholder {
+    color: #9aa5b2;
+}
+
 .buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 22px;
+    gap: 14px;
+    margin-top: 28px;
 }
 
 button {
-    padding: 13px 25px;
+    padding: 15px 28px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 7px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: 20px;
     font-weight: bold;
     color: white;
     background: var(--navy);
+}
+
+button:hover {
+    opacity: 0.88;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
 }
 
 button.gold {
@@ -101,73 +127,89 @@ button.gray {
     background: #758191;
 }
 
+.quote-button {
+    width: 100%;
+    margin-top: 10px;
+    font-size: 17px;
+    padding: 12px;
+}
+
+.quote-status {
+    margin-top: 22px;
+    padding: 15px;
+    background: #f1f5fa;
+    border-radius: 7px;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.quote-status a {
+    color: #175ca8;
+    font-weight: bold;
+}
+
 #error {
     color: #c62828;
-    margin-top: 15px;
+    margin-top: 18px;
+    font-size: 19px;
     white-space: pre-line;
 }
 
 #report {
     background: white;
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
+    box-shadow: 0 4px 18px #0000000d;
 }
 
 .report-header {
     background: var(--navy);
     color: white;
-    padding: 30px;
-    border-bottom: 5px solid var(--gold);
+    padding: 38px;
+    border-bottom: 6px solid var(--gold);
 }
 
 .brand {
-    font-size: 16px;
-    letter-spacing: 2px;
+    font-size: 23px;
+    letter-spacing: 3px;
     color: #e4d4af;
-    margin-bottom: 15px;
+    margin-bottom: 18px;
 }
 
 .report-header h1 {
-    font-size: 28px;
-    margin-bottom: 10px;
+    font-size: 36px;
+    margin-bottom: 12px;
+    line-height: 1.5;
 }
 
 .subtitle {
-    font-size: 13px;
+    font-size: 16px;
     color: #d5dfeb;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
 }
 
 .report-body {
-    padding: 28px;
+    padding: 35px;
 }
 
 .report-meta {
     text-align: right;
-    font-size: 13px;
+    font-size: 17px;
     color: #687587;
-    margin-bottom: 18px;
-}
-
-.section-title {
-    color: var(--navy);
-    font-size: 19px;
-    border-left: 5px solid var(--gold);
-    padding-left: 12px;
-    margin: 25px 0 12px;
+    margin-bottom: 24px;
 }
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
 }
 
 .card {
-    background: #f5f7fa;
+    background: #f4f7fa;
     border: 1px solid #dce3eb;
-    border-radius: 8px;
-    padding: 22px 8px;
+    border-radius: 10px;
+    padding: 30px 15px;
     text-align: center;
 }
 
@@ -178,34 +220,46 @@ button.gray {
 }
 
 .card-label {
-    font-size: 14px;
-    margin-bottom: 10px;
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 15px;
 }
 
 .card-value {
-    font-size: 29px;
+    font-size: 36px;
     font-weight: bold;
+    overflow-wrap: anywhere;
 }
 
 .highlight .card-value {
     color: #e6cf96;
 }
 
+.section-title {
+    color: var(--navy);
+    font-size: 27px;
+    border-left: 6px solid var(--gold);
+    padding-left: 15px;
+    margin: 32px 0 15px;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 15px;
+    font-size: 22px;
 }
 
 td {
-    padding: 12px;
-    border-bottom: 1px solid #dce3eb;
+    padding: 17px 20px;
+    border: 1px solid var(--border);
+    overflow-wrap: anywhere;
 }
 
 td.key {
-    background: #f3f5f8;
-    color: #4b596c;
-    width: 43%;
+    background: #f1f4f8;
+    color: #43536a;
+    width: 44%;
+    font-weight: 600;
 }
 
 td.value {
@@ -225,39 +279,42 @@ td.value {
     color: #263445;
 }
 
-.chart-box {
-    border: 1px solid #dce3eb;
-    padding: 15px;
-    border-radius: 8px;
-}
-
-canvas {
-    width: 100%;
-    height: auto;
-    display: block;
-}
-
 .summary {
     background: #f8f5ed;
-    border-left: 4px solid var(--gold);
-    padding: 16px;
-    margin-top: 20px;
-    line-height: 1.8;
+    border-left: 5px solid var(--gold);
+    padding: 25px;
+    margin-top: 25px;
+    font-size: 22px;
+    line-height: 1.9;
+}
+
+.summary-title {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--navy);
+    margin-bottom: 15px;
+}
+
+.summary-total {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 12px;
 }
 
 .notes {
     color: #687587;
-    font-size: 11px;
-    line-height: 1.7;
-    margin-top: 25px;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-top: 30px;
 }
 
 .footer {
     text-align: center;
-    border-top: 1px solid #dce3eb;
-    padding-top: 15px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+    padding-top: 20px;
     color: #687587;
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 2px;
 }
 
@@ -265,30 +322,72 @@ canvas {
     display: none !important;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1000px) {
+
     .form-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .card-value {
+        font-size: 28px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .container {
+        width: 96%;
+        margin: 12px auto;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+
+    .form-grid,
     .cards {
         grid-template-columns: 1fr;
     }
 
+    .report-header {
+        padding: 22px;
+    }
+
     .report-header h1 {
-        font-size: 22px;
+        font-size: 26px;
     }
 
     .report-body {
         padding: 15px;
     }
+
+    table {
+        font-size: 17px;
+    }
+
+    td {
+        padding: 12px 9px;
+    }
+
+    .section-title {
+        font-size: 22px;
+    }
+
+    .summary {
+        font-size: 18px;
+        padding: 15px;
+    }
+
 }
 
 @page {
     size: A4 portrait;
-    margin: 9mm;
+    margin: 10mm;
 }
 
 @media print {
+
     body {
         background: white;
         -webkit-print-color-adjust: exact;
@@ -300,69 +399,107 @@ canvas {
     }
 
     .container {
+        width: 100%;
+        max-width: none;
         margin: 0;
         padding: 0;
-        max-width: none;
     }
 
     #report {
+        box-shadow: none;
         border-radius: 0;
     }
 
     .report-header {
-        padding: 16px 20px;
+        padding: 20px;
     }
 
     .report-header h1 {
-        font-size: 21px;
+        font-size: 23pt;
+    }
+
+    .brand {
+        font-size: 15pt;
+        margin-bottom: 10px;
+    }
+
+    .subtitle {
+        font-size: 9pt;
     }
 
     .report-body {
-        padding: 12px;
+        padding: 10px;
     }
 
-    .section-title {
-        font-size: 15px;
-        margin: 12px 0 7px;
+    .report-meta {
+        font-size: 11pt;
+        margin-bottom: 12px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
     }
 
     .card {
-        padding: 12px 5px;
+        padding: 15px 5px;
+    }
+
+    .card-label {
+        font-size: 12pt;
     }
 
     .card-value {
-        font-size: 23px;
+        font-size: 20pt;
+    }
+
+    .section-title {
+        font-size: 17pt;
+        margin: 20px 0 10px;
+        break-after: avoid;
+    }
+
+    table {
+        font-size: 15pt;
     }
 
     td {
-        padding: 5px 9px;
-        font-size: 12px;
+        padding: 9px 12px;
     }
 
-    .chart-box {
-        padding: 6px;
-    }
-
-    .chart-box canvas {
-        max-height: 155px;
-        object-fit: contain;
+    tr {
+        break-inside: avoid;
     }
 
     .summary {
-        font-size: 11px;
-        padding: 8px;
-        margin-top: 10px;
+        font-size: 14pt;
+        padding: 15px;
+    }
+
+    .summary-title {
+        font-size: 16pt;
+    }
+
+    .summary-total {
+        font-size: 22pt;
     }
 
     .notes {
-        margin-top: 10px;
-        font-size: 9px;
+        font-size: 9pt;
     }
 
-    .cards, table, .chart-box, .summary {
+    .footer {
+        font-size: 9pt;
+    }
+
+    .cards,
+    .summary,
+    .notes {
         break-inside: avoid;
     }
+
 }
+
 </style>
 </head>
 
@@ -370,11 +507,18 @@ canvas {
 
 <div class="container">
 
-<!-- 後台輸入區 -->
+<!-- ============================= -->
+<!-- 商品資料輸入區 -->
+<!-- ============================= -->
 
 <div class="panel no-print">
 
 <h2>FCN 商品資料輸入</h2>
+
+<div class="form-description">
+輸入商品條件與承接股票代號，
+即可計算股票承接成本、整體投資損益及損益平衡價格。
+</div>
 
 <form id="fcnForm">
 
@@ -382,82 +526,130 @@ canvas {
 
 <div>
 <label>客戶名</label>
-<input id="customer" type="text"
-       placeholder="王先生" required>
+<input id="customer"
+       type="text"
+       placeholder="王先生"
+       required>
 </div>
 
 <div>
 <label>商品代碼</label>
-<input id="productCode" type="text"
-       placeholder="FCN 商品代碼" required>
+<input id="productCode"
+       type="text"
+       placeholder="請輸入商品代碼"
+       required>
 </div>
 
 <div>
 <label>幣別</label>
 <select id="currency">
-<option value="USD">USD 美元</option>
-<option value="JPY">JPY 日圓</option>
+    <option value="USD">USD 美元</option>
+    <option value="JPY">JPY 日圓</option>
 </select>
 </div>
 
 <div>
 <label>承作金額</label>
-<input id="principal" type="number"
-       min="1" step="any"
-       placeholder="100000" required>
+<input id="principal"
+       type="number"
+       min="1"
+       step="any"
+       placeholder="100000"
+       required>
 </div>
 
 <div>
 <label>天期（月）</label>
-<input id="months" type="number"
-       min="0.01" step="any"
-       placeholder="6" required>
+<input id="months"
+       type="number"
+       min="0.01"
+       step="any"
+       placeholder="6"
+       required>
 </div>
 
 <div>
 <label>配息年率（%）</label>
-<input id="coupon" type="number"
-       min="0" step="any"
-       placeholder="12" required>
+<input id="coupon"
+       type="number"
+       min="0"
+       step="any"
+       placeholder="12"
+       required>
 </div>
 
 <div>
-<label>承接股票名稱／代碼</label>
-<input id="stock" type="text"
-       placeholder="股票名稱及代碼" required>
+<label>承接股票代號</label>
+<input id="ticker"
+       type="text"
+       placeholder="NVDA 或 7203"
+       autocomplete="off"
+       required>
+
+<button id="quoteButton"
+        type="button"
+        class="quote-button gold"
+        onclick="fetchQuote()">
+更新最新收盤價
+</button>
+</div>
+
+<div>
+<label>承接股票名稱</label>
+<input id="stockName"
+       type="text"
+       placeholder="輝達／豐田汽車">
 </div>
 
 <div>
 <label>履約價（每股）</label>
-<input id="strike" type="number"
-       min="0.000001" step="any"
-       placeholder="150" required>
+<input id="strike"
+       type="number"
+       min="0.000001"
+       step="any"
+       placeholder="150"
+       required>
 </div>
 
 <div>
 <label>評價日收盤價</label>
-<input id="valuation" type="number"
-       min="0" step="any"
-       placeholder="120" required>
+<input id="valuation"
+       type="number"
+       min="0"
+       step="any"
+       placeholder="120"
+       required>
 </div>
 
 <div>
 <label>最新股票收盤價</label>
-<input id="latest" type="number"
-       min="0" step="any"
-       placeholder="140" required>
+<input id="latest"
+       type="number"
+       min="0"
+       step="any"
+       placeholder="自動查詢或手動輸入"
+       required>
 </div>
 
 <div>
 <label>最新收盤價日期</label>
-<input id="priceDate" type="date">
+<input id="priceDate"
+       type="date"
+       required>
 </div>
 
 <div>
 <label>報告製作日期</label>
-<input id="reportDate" type="date" required>
+<input id="reportDate"
+       type="date"
+       required>
 </div>
 
+</div>
+
+<div id="quoteStatus" class="quote-status">
+輸入美股或日股代號後，系統將自動嘗試查詢收盤價。
+不需要 API Key。
 </div>
 
 <div class="buttons">
@@ -466,17 +658,20 @@ canvas {
 產生客戶報告
 </button>
 
-<button type="button" class="gold"
+<button type="button"
+        class="gold"
         onclick="printReport()">
 列印／另存 PDF
 </button>
 
-<button type="button" class="gray"
+<button type="button"
+        class="gray"
         onclick="resetForm()">
 清除資料
 </button>
 
-<button type="button" class="gray"
+<button type="button"
+        class="gray"
         onclick="loadExample()">
 載入試算範例
 </button>
@@ -489,7 +684,9 @@ canvas {
 </div>
 
 
+<!-- ============================= -->
 <!-- 客戶專屬報告 -->
+<!-- ============================= -->
 
 <div id="report" hidden>
 
@@ -513,29 +710,54 @@ FIXED COUPON NOTE · INVESTMENT ANALYSIS
 報告日期：<span id="rDate"></span>
 </div>
 
+<!-- 三大重點數據 -->
+
 <div class="cards">
 
 <div class="card">
-<div class="card-label">最新股票收盤價</div>
-<div class="card-value" id="cardLatest"></div>
+
+<div class="card-label">
+最新股票收盤價
+</div>
+
+<div class="card-value"
+     id="cardLatest"></div>
+
 </div>
 
 <div class="card highlight">
-<div class="card-label">損益平衡點</div>
-<div class="card-value" id="cardBreakEven"></div>
+
+<div class="card-label">
+損益平衡點
+</div>
+
+<div class="card-value"
+     id="cardBreakEven"></div>
+
 </div>
 
 <div class="card">
-<div class="card-label">整體投資總報酬率</div>
-<div class="card-value" id="cardReturn"></div>
+
+<div class="card-label">
+整體投資總報酬率
+</div>
+
+<div class="card-value"
+     id="cardReturn"></div>
+
 </div>
 
 </div>
 
 
-<h3 class="section-title">01｜商品基本資料</h3>
+<!-- 商品基本資料 -->
+
+<h3 class="section-title">
+01｜商品基本資料
+</h3>
 
 <table>
+
 <tr>
 <td class="key">客戶名</td>
 <td class="value" id="rCustomer"></td>
@@ -565,12 +787,18 @@ FIXED COUPON NOTE · INVESTMENT ANALYSIS
 <td class="key">配息年率</td>
 <td class="value" id="rCoupon"></td>
 </tr>
+
 </table>
 
 
-<h3 class="section-title">02｜到期股票承接明細</h3>
+<!-- 股票承接明細 -->
+
+<h3 class="section-title">
+02｜到期股票承接明細
+</h3>
 
 <table>
+
 <tr>
 <td class="key">承接股票</td>
 <td class="value" id="rStock"></td>
@@ -600,19 +828,25 @@ FIXED COUPON NOTE · INVESTMENT ANALYSIS
 <td class="key">碎股換算現金</td>
 <td class="value" id="rFractionCash"></td>
 </tr>
+
 </table>
 
 
-<h3 class="section-title">03｜投資收益與損益分析</h3>
+<!-- 投資損益分析 -->
+
+<h3 class="section-title">
+03｜投資收益與損益分析
+</h3>
 
 <table>
+
 <tr>
-<td class="key">已領利息（依條件試算）</td>
+<td class="key">已領利息</td>
 <td class="value" id="rInterest"></td>
 </tr>
 
 <tr>
-<td class="key">財產交易損失認列（試算）</td>
+<td class="key">財產交易損失認列</td>
 <td class="value" id="rTaxLoss"></td>
 </tr>
 
@@ -635,30 +869,49 @@ FIXED COUPON NOTE · INVESTMENT ANALYSIS
 <td class="key">總報酬率</td>
 <td class="value" id="rReturn"></td>
 </tr>
+
 </table>
 
 
-<h3 class="section-title">04｜股價與整體投資損益分析</h3>
+<!-- 整體投資損益摘要 -->
 
-<div class="chart-box">
-<canvas id="chart" width="900" height="280"
-        aria-label="股價與整體投資損益曲線">
-</canvas>
+<div class="summary">
+
+<div class="summary-title">
+整體投資損益
 </div>
 
-<div class="summary" id="summary"></div>
+<div class="summary-total"
+     id="summaryTotal"></div>
+
+<div id="summaryText"></div>
+
+</div>
+
+
+<!-- 報告備註 -->
 
 <div class="notes">
+
 本報告依輸入之商品條件及股票價格進行試算，
-假設配息按月計算且全數領取。
-未計入交易手續費、稅負、匯率變動及其他相關費用。
-財產交易損失認列為依指定公式計算之參考數值，
-實際認列應依商品契約、公司作業及相關稅務規定為準。
-最新股票收盤價由使用者輸入，非即時行情。
-實際承接股數、碎股現金及已領利息
+假設商品期間之利息全數領取。
+實際承接股數、碎股現金及已領利息，
 仍應以正式交易與帳務紀錄為準。
+
+財產交易損失認列係依指定公式試算，
+實際認列應依相關稅務規定及公司作業為準。
+
+本報告未計入交易手續費、相關稅負、
+匯率變動及其他費用。
+
+股票價格來源：
+<span id="rQuoteSource"></span>。
+
+行情可能存在延遲，請以正式市場行情為準。
+
 本報告僅供投資損益分析參考，
 不代表未來投資報酬或獲利保證。
+
 </div>
 
 <div class="footer">
@@ -672,12 +925,20 @@ FCN INVESTMENT ANALYSIS
 
 <script>
 
+// ==================================
+// 基本工具
+// ==================================
+
 const $ = id => document.getElementById(id);
 
 let lastResult = null;
+let quoteSource = "使用者手動輸入";
+let quoteTimer = null;
+let quoteRequestId = 0;
+let quoteController = null;
 
-// 本地日期，避免 UTC 時差問題
 function today() {
+
     const d = new Date();
 
     return [
@@ -685,6 +946,7 @@ function today() {
         String(d.getMonth() + 1).padStart(2, "0"),
         String(d.getDate()).padStart(2, "0")
     ].join("-");
+
 }
 
 $("reportDate").value = today();
@@ -694,76 +956,678 @@ function num(id) {
 }
 
 function formatNumber(value, digits = 2) {
+
     return new Intl.NumberFormat("en-US", {
+
         minimumFractionDigits: digits,
         maximumFractionDigits: digits
+
     }).format(value);
+
 }
 
 function money(value, currency) {
-    return currency + " " + formatNumber(value, 2);
+
+    const digits = currency === "JPY" ? 0 : 2;
+
+    return currency + " " +
+        formatNumber(value, digits);
+
 }
 
 function price(value, currency) {
+
     return currency + " " +
         new Intl.NumberFormat("en-US", {
+
             minimumFractionDigits: 2,
             maximumFractionDigits: 6
+
         }).format(value);
+
 }
 
 function signedMoney(value, currency) {
+
     const sign = value > 0 ? "+" :
                  value < 0 ? "−" : "";
 
-    return sign + money(Math.abs(value), currency);
+    return sign +
+        money(Math.abs(value), currency);
+
 }
 
 function percent(value) {
+
     const sign = value > 0 ? "+" :
                  value < 0 ? "−" : "";
 
     return sign +
         formatNumber(Math.abs(value), 2) + "%";
+
 }
 
 function setText(id, value) {
+
     $(id).textContent = value;
+
 }
 
 function setPL(id, text, value) {
+
     const el = $(id);
 
     el.textContent = text;
 
     el.classList.remove(
-        "positive", "negative", "neutral"
+        "positive",
+        "negative",
+        "neutral"
     );
 
     el.classList.add(
+
         value > 0 ? "positive" :
-        value < 0 ? "negative" : "neutral"
+        value < 0 ? "negative" :
+        "neutral"
+
     );
+
 }
 
 function invalidateReport() {
+
     lastResult = null;
+
     $("report").hidden = true;
     $("error").textContent = "";
+
 }
 
+
+// ==================================
+// Yahoo Finance 股票代號轉換
+// ==================================
+
+function getYahooSymbol() {
+
+    let symbol = $("ticker").value
+        .trim()
+        .toUpperCase();
+
+    const currency = $("currency").value;
+
+    if (!symbol) {
+        throw new Error("請先輸入股票代號。");
+    }
+
+    if (currency === "JPY") {
+
+        symbol = symbol.replace(/\.T$/, "");
+
+        // 支援四碼數字及含英文字母的日本股票代號
+        if (!/^[0-9][0-9A-Z]{3}$/.test(symbol)) {
+
+            throw new Error(
+                "請輸入正確的日本股票代號，例如 7203。"
+            );
+
+        }
+
+        symbol += ".T";
+
+    } else {
+
+        if (!/^[A-Z][A-Z0-9.-]{0,14}$/.test(symbol) ||
+            symbol.endsWith(".T")) {
+
+            throw new Error(
+                "請輸入正確的美股代號，例如 NVDA。"
+            );
+
+        }
+
+        // 美股類別股代號轉換
+        symbol = symbol.replace(/\./g, "-");
+
+    }
+
+    return symbol;
+
+}
+
+
+// ==================================
+// 股票行情狀態
+// ==================================
+
+function showQuoteStatus(message, symbol = null) {
+
+    const box = $("quoteStatus");
+
+    box.textContent = message;
+
+    if (symbol) {
+
+        const br = document.createElement("br");
+
+        const link = document.createElement("a");
+
+        link.href =
+            "https://finance.yahoo.com/quote/" +
+            encodeURIComponent(symbol) +
+            "/history/";
+
+        link.target = "_blank";
+
+        link.rel = "noopener noreferrer";
+
+        link.textContent =
+            "開啟 Yahoo Finance 歷史收盤價查詢";
+
+        box.appendChild(br);
+        box.appendChild(link);
+
+    }
+
+}
+
+
+// ==================================
+// 取消舊行情請求
+// ==================================
+
+function cancelQuoteRequest() {
+
+    quoteRequestId++;
+
+    if (quoteController) {
+
+        quoteController.abort();
+
+        quoteController = null;
+
+    }
+
+    $("quoteButton").disabled = false;
+
+}
+
+
+// ==================================
+// 市場當地日期
+// ==================================
+
+function marketDate(timestamp, timezone) {
+
+    const parts = new Intl.DateTimeFormat("en-US", {
+
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+
+    }).formatToParts(new Date(timestamp * 1000));
+
+    const get = type =>
+        parts.find(p => p.type === type)?.value;
+
+    return get("year") + "-" +
+           get("month") + "-" +
+           get("day");
+
+}
+
+
+// ==================================
+// 取得市場當地時間
+// ==================================
+
+function marketClock(timestamp, timezone) {
+
+    const parts = new Intl.DateTimeFormat("en-US", {
+
+        timeZone: timezone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+
+    }).formatToParts(new Date(timestamp * 1000));
+
+    const hour = Number(
+        parts.find(p => p.type === "hour")?.value
+    );
+
+    const minute = Number(
+        parts.find(p => p.type === "minute")?.value
+    );
+
+    return hour * 60 + minute;
+
+}
+
+
+// ==================================
+// 擷取最近已完成交易日收盤價
+// ==================================
+
+function extractClosingPrice(data, expectedCurrency) {
+
+    const result = data?.chart?.result?.[0];
+
+    if (!result) {
+
+        throw new Error("查無股票行情資料。");
+
+    }
+
+    const meta = result.meta || {};
+
+    if (meta.currency !== expectedCurrency) {
+
+        throw new Error(
+            "股票行情幣別與商品幣別不一致。"
+        );
+
+    }
+
+    const timezone =
+        meta.exchangeTimezoneName ||
+        (
+            expectedCurrency === "JPY"
+            ? "Asia/Tokyo"
+            : "America/New_York"
+        );
+
+    const timestamps = result.timestamp || [];
+
+    // 使用 Close，不使用 Adjusted Close
+    const closes =
+        result.indicators?.quote?.[0]?.close || [];
+
+    const now = Math.floor(Date.now() / 1000);
+
+    const localToday = marketDate(now, timezone);
+
+    const localMinutes = marketClock(now, timezone);
+
+    // 若當日行情仍可能為盤中價格，跳過該日。
+    // 預留30分鐘，降低收盤資料尚未更新的風險。
+    const safeCloseMinutes =
+        expectedCurrency === "JPY"
+        ? 16 * 60
+        : 16 * 60 + 30;
+
+    for (let i = timestamps.length - 1; i >= 0; i--) {
+
+        const close = closes[i];
+
+        if (
+            typeof close !== "number" ||
+            !Number.isFinite(close) ||
+            close < 0
+        ) {
+
+            continue;
+
+        }
+
+        const date = marketDate(
+            timestamps[i],
+            timezone
+        );
+
+        if (date > localToday) {
+
+            continue;
+
+        }
+
+        if (
+            date === localToday &&
+            localMinutes < safeCloseMinutes
+        ) {
+
+            continue;
+
+        }
+
+        return {
+
+            close: close,
+            date: date,
+            name:
+                meta.longName ||
+                meta.shortName ||
+                ""
+
+        };
+
+    }
+
+    throw new Error(
+        "目前未取得已完成交易日的收盤價。"
+    );
+
+}
+
+
+// ==================================
+// Yahoo Finance 自動行情查詢
+// 不需要 API Key
+// ==================================
+
+async function fetchQuote() {
+
+    clearTimeout(quoteTimer);
+
+    let symbol;
+
+    try {
+
+        symbol = getYahooSymbol();
+
+    } catch (error) {
+
+        showQuoteStatus(error.message);
+
+        return;
+
+    }
+
+    cancelQuoteRequest();
+
+    const requestId = quoteRequestId;
+
+    const currency = $("currency").value;
+
+    const controller = new AbortController();
+
+    quoteController = controller;
+
+    $("quoteButton").disabled = true;
+
+    showQuoteStatus(
+        "正在查詢 " + symbol + " 最新收盤價……"
+    );
+
+    // 查詢期間清除舊價格，避免誤用其他股票行情
+    $("latest").value = "";
+    $("priceDate").value = "";
+
+    quoteSource = "尚未取得行情";
+
+    invalidateReport();
+
+    const hosts = [
+
+        "https://query1.finance.yahoo.com",
+        "https://query2.finance.yahoo.com"
+
+    ];
+
+    const path =
+        "/v8/finance/chart/" +
+        encodeURIComponent(symbol) +
+        "?range=1mo&interval=1d" +
+        "&includePrePost=false";
+
+    const timeout = setTimeout(() => {
+
+        controller.abort();
+
+    }, 10000);
+
+    try {
+
+        let quote = null;
+
+        for (const host of hosts) {
+
+            try {
+
+                const response = await fetch(
+
+                    host + path,
+
+                    {
+                        method: "GET",
+                        mode: "cors",
+                        cache: "no-store",
+                        credentials: "omit",
+                        signal: controller.signal
+                    }
+
+                );
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "行情伺服器回應異常。"
+                    );
+
+                }
+
+                const data = await response.json();
+
+                quote = extractClosingPrice(
+                    data,
+                    currency
+                );
+
+                break;
+
+            } catch (error) {
+
+                if (controller.signal.aborted) {
+
+                    throw error;
+
+                }
+
+            }
+
+        }
+
+        if (requestId !== quoteRequestId) {
+
+            return;
+
+        }
+
+        if (!quote) {
+
+            throw new Error(
+                "瀏覽器限制或行情來源暫時無法連線。"
+            );
+
+        }
+
+        $("latest").value = quote.close;
+
+        $("priceDate").value = quote.date;
+
+        if (!$("stockName").value && quote.name) {
+
+            $("stockName").value = quote.name;
+
+        }
+
+        quoteSource =
+            "Yahoo Finance 日線行情";
+
+        showQuoteStatus(
+
+            "查詢成功｜" +
+            symbol +
+            "｜收盤價：" +
+            price(quote.close, currency) +
+            "｜交易日期：" +
+            quote.date,
+
+            symbol
+
+        );
+
+        invalidateReport();
+
+    } catch (error) {
+
+        if (requestId !== quoteRequestId) {
+
+            return;
+
+        }
+
+        quoteSource = "使用者手動輸入";
+
+        showQuoteStatus(
+
+            "目前無法自動取得 " +
+            symbol +
+            " 的收盤價。可能受到瀏覽器跨來源限制、" +
+            "網路連線或行情服務限制影響。" +
+            "請點選下方連結確認最新收盤價，" +
+            "再手動輸入價格及交易日期。",
+
+            symbol
+
+        );
+
+    } finally {
+
+        clearTimeout(timeout);
+
+        if (requestId === quoteRequestId) {
+
+            $("quoteButton").disabled = false;
+
+            quoteController = null;
+
+        }
+
+    }
+
+}
+
+
+// ==================================
+// 股票代號變動時自動查詢
+// ==================================
+
+function scheduleQuote() {
+
+    clearTimeout(quoteTimer);
+
+    cancelQuoteRequest();
+
+    $("latest").value = "";
+    $("priceDate").value = "";
+    $("stockName").value = "";
+
+    quoteSource = "尚未取得行情";
+
+    invalidateReport();
+
+    if (!$("ticker").value.trim()) {
+
+        showQuoteStatus(
+            "請輸入股票代號。"
+        );
+
+        return;
+
+    }
+
+    showQuoteStatus(
+        "等待股票代號輸入完成……"
+    );
+
+    // 停止輸入1秒後自動查詢
+    quoteTimer = setTimeout(() => {
+
+        fetchQuote();
+
+    }, 1000);
+
+}
+
+$("ticker").addEventListener(
+    "input",
+    scheduleQuote
+);
+
+$("currency").addEventListener(
+    "change",
+    scheduleQuote
+);
+
+$("ticker").addEventListener(
+    "keydown",
+    function(e) {
+
+        if (e.key === "Enter") {
+
+            e.preventDefault();
+
+            fetchQuote();
+
+        }
+
+    }
+);
+
+
+// 手動修改行情時，改為手動輸入來源
+function markManualQuote() {
+
+    clearTimeout(quoteTimer);
+
+    cancelQuoteRequest();
+
+    quoteSource = "使用者手動輸入";
+
+    showQuoteStatus(
+        "目前採用手動輸入的收盤價及交易日期，" +
+        "請確認資料正確。"
+    );
+
+    invalidateReport();
+
+}
+
+$("latest").addEventListener(
+    "input",
+    markManualQuote
+);
+
+$("priceDate").addEventListener(
+    "input",
+    markManualQuote
+);
+
+
+// 商品資料修改後，避免列印舊報告
 $("fcnForm").addEventListener(
-    "input", invalidateReport
+    "input",
+    invalidateReport
 );
 
 $("fcnForm").addEventListener(
-    "change", invalidateReport
+    "change",
+    invalidateReport
 );
 
-$("fcnForm").addEventListener("submit", function(e) {
-    e.preventDefault();
-    calculate();
-});
+$("fcnForm").addEventListener(
+    "submit",
+    function(e) {
+
+        e.preventDefault();
+
+        calculate();
+
+    }
+);
 
 
 // ==================================
@@ -775,124 +1639,278 @@ function calculate() {
     invalidateReport();
 
     if (!$("fcnForm").reportValidity()) {
+
         return false;
+
     }
 
     const currency = $("currency").value;
+
     const principal = num("principal");
+
     const months = num("months");
+
     const coupon = num("coupon");
+
     const strike = num("strike");
+
     const valuation = num("valuation");
+
     const latest = num("latest");
 
-    const numericValues = [
-        principal, months, coupon,
-        strike, valuation, latest
+    const values = [
+
+        principal,
+        months,
+        coupon,
+        strike,
+        valuation,
+        latest
+
     ];
 
-    if (!numericValues.every(Number.isFinite) ||
+    if (
+
+        !values.every(Number.isFinite) ||
         principal <= 0 ||
         months <= 0 ||
         coupon < 0 ||
         strike <= 0 ||
         valuation < 0 ||
-        latest < 0) {
+        latest < 0
+
+    ) {
 
         $("error").textContent =
-            "請確認輸入的商品條件及價格是否正確。";
+            "請確認商品條件及股票價格是否正確。";
 
         return false;
+
     }
 
+    if ($("priceDate").value > today()) {
+
+        $("error").textContent =
+            "最新收盤價日期不可晚於今日。";
+
+        return false;
+
+    }
+
+    if (
+        $("priceDate").value >
+        $("reportDate").value
+    ) {
+
+        $("error").textContent =
+            "最新收盤價日期不可晚於報告製作日期。";
+
+        return false;
+
+    }
+
+    try {
+
+        getYahooSymbol();
+
+    } catch (error) {
+
+        $("error").textContent = error.message;
+
+        return false;
+
+    }
+
+
     // 1. 每單位面額
+
     const denomination =
-        currency === "USD" ? 10000 : 1000000;
+        currency === "USD"
+        ? 10000
+        : 1000000;
+
 
     // 2. 承作單位數
-    const rawUnits = principal / denomination;
+
+    const rawUnits =
+        principal / denomination;
 
     const units = Math.round(rawUnits);
 
-    if (units < 1 ||
-        Math.abs(rawUnits - units) > 1e-9) {
+    if (
+
+        units < 1 ||
+        Math.abs(rawUnits - units) > 1e-9
+
+    ) {
 
         $("error").textContent =
+
             "承作金額必須為每單位面額的整數倍。\n" +
+
             "目前幣別每單位面額：" +
+
             money(denomination, currency);
 
         return false;
+
     }
 
+
     // 3. 每單位理論承接股數
+
     const theoreticalShares =
         denomination / strike;
 
+
     // 4. 每單位實際承接股數
-    // USD、JPY 均無條件捨去至整數
+    // 美股及日股皆無條件捨去至整數
+    // 容許極小的浮點數誤差
+
+    const nearestInteger =
+        Math.round(theoreticalShares);
+
+    const tolerance =
+        Number.EPSILON *
+        Math.max(1, theoreticalShares) * 4;
+
     const sharesPerUnit =
-        Math.floor(theoreticalShares + 1e-10);
+
+        Math.abs(
+            theoreticalShares - nearestInteger
+        ) <= tolerance
+
+        ? nearestInteger
+
+        : Math.floor(theoreticalShares);
+
 
     // 5. 每單位碎股股數
-    const fractionalShares =
-        Math.max(
-            0,
-            theoreticalShares - sharesPerUnit
-        );
 
-    // 6. 最終承接股數
+    const fractionalShares = Math.max(
+
+        0,
+
+        theoreticalShares - sharesPerUnit
+
+    );
+
+
+    // 6. 承接股數
+
     const totalShares =
         sharesPerUnit * units;
 
-    if (totalShares <= 0) {
+    if (
+
+        totalShares <= 0 ||
+        !Number.isSafeInteger(totalShares)
+
+    ) {
 
         $("error").textContent =
-            "承接股數為零，無法計算損益平衡點。";
+            "承接股數異常，無法計算損益平衡點。";
 
         return false;
+
     }
 
+
     // 7. 庫存股票成本價
+
     const stockCost = valuation;
 
+
     // 8. 碎股換算現金
+
     const fractionCash =
-        fractionalShares * stockCost * units;
+
+        fractionalShares *
+
+        stockCost *
+
+        units;
+
 
     // 9. 已領利息
-    const interest =
-        (coupon / 100 / 12) *
-        months * principal;
 
-    // 10. 財產交易損失認列
-    const taxLoss =
-        (totalShares * valuation) +
-        fractionCash -
+    const interest =
+
+        (coupon / 100 / 12) *
+
+        months *
+
         principal;
 
-    // 11. 股票帳面賣出損益
-    const stockPL =
-        (latest - stockCost) * totalShares;
 
-    // 12. 損益平衡點
-    const breakEven =
-        (principal - fractionCash - interest) /
+    // 10. 財產交易損失認列
+
+    const taxLoss =
+
+        (totalShares * valuation) +
+
+        fractionCash -
+
+        principal;
+
+
+    // 11. 股票帳面賣出損益
+
+    const stockPL =
+
+        (latest - stockCost) *
+
         totalShares;
 
+
+    // 12. 損益平衡點
+
+    const breakEven =
+
+        (
+
+            principal -
+
+            fractionCash -
+
+            interest
+
+        ) / totalShares;
+
+
     // 13. 整體投資損益
+
     const totalPL =
-        (latest - breakEven) * totalShares;
+
+        (latest - breakEven) *
+
+        totalShares;
+
 
     // 14. 總報酬率
-    const returnRate =
-        totalPL / principal * 100;
 
-    // 防止非有限數值
+    const returnRate =
+
+        totalPL /
+
+        principal *
+
+        100;
+
+
+    // 驗證計算結果
+
     const results = [
-        totalShares, fractionCash, interest,
-        taxLoss, stockPL, breakEven,
-        totalPL, returnRate
+
+        totalShares,
+        fractionCash,
+        interest,
+        taxLoss,
+        stockPL,
+        breakEven,
+        totalPL,
+        returnRate
+
     ];
 
     if (!results.every(Number.isFinite)) {
@@ -901,9 +1919,11 @@ function calculate() {
             "計算結果超出可處理範圍。";
 
         return false;
+
     }
 
     lastResult = {
+
         currency,
         principal,
         months,
@@ -925,11 +1945,13 @@ function calculate() {
         breakEven,
         totalPL,
         returnRate
+
     };
 
     renderReport(lastResult);
 
     return true;
+
 }
 
 
@@ -941,26 +1963,64 @@ function renderReport(d) {
 
     const c = d.currency;
 
-    setText("rDate", $("reportDate").value);
+    setText(
+        "rDate",
+        $("reportDate").value
+    );
 
-    setText("rCustomer", $("customer").value);
-    setText("rCode", $("productCode").value);
-    setText("rCurrency", c);
+    setText(
+        "rCustomer",
+        $("customer").value
+    );
+
+    setText(
+        "rCode",
+        $("productCode").value
+    );
+
+    setText(
+        "rCurrency",
+        c === "USD"
+        ? "USD 美元"
+        : "JPY 日圓"
+    );
 
     setText(
         "rPrincipal",
         money(d.principal, c)
     );
 
-    setText("rMonths", d.months + " 個月");
+    setText(
+        "rMonths",
+        d.months + " 個月"
+    );
 
     setText(
         "rCoupon",
         formatNumber(d.coupon) + "%"
     );
 
-    setText("rStock", $("stock").value);
-    setText("rStrike", price(d.strike, c));
+    const ticker =
+        $("ticker").value.trim().toUpperCase();
+
+    const stockName =
+        $("stockName").value.trim();
+
+    const stockText = stockName
+
+        ? stockName + "（" + ticker + "）"
+
+        : ticker;
+
+    setText(
+        "rStock",
+        stockText
+    );
+
+    setText(
+        "rStrike",
+        price(d.strike, c)
+    );
 
     setText(
         "rValuation",
@@ -988,344 +2048,327 @@ function renderReport(d) {
     );
 
     setPL(
+
         "rTaxLoss",
+
         signedMoney(d.taxLoss, c),
+
         d.taxLoss
+
     );
 
-    const dateText = $("priceDate").value
-        ? "（" + $("priceDate").value + "）"
-        : "（日期未填）";
-
     setText(
+
         "rLatest",
-        price(d.latest, c) + dateText
+
+        price(d.latest, c) +
+
+        "（" +
+
+        $("priceDate").value +
+
+        "）"
+
     );
 
     setPL(
+
         "rStockPL",
+
         signedMoney(d.stockPL, c),
+
         d.stockPL
+
     );
 
     setText(
+
         "rBreakEven",
+
         price(d.breakEven, c)
+
     );
 
     setPL(
+
         "rReturn",
+
         percent(d.returnRate),
+
         d.returnRate
+
     );
 
+
+    // 上方三大重點數據
+
     setText(
+
         "cardLatest",
+
         price(d.latest, c)
+
     );
 
     setText(
+
         "cardBreakEven",
+
         price(d.breakEven, c)
+
     );
 
     setPL(
+
         "cardReturn",
+
         percent(d.returnRate),
+
         d.returnRate
+
     );
+
+
+    // 整體投資損益
+
+    setPL(
+
+        "summaryTotal",
+
+        signedMoney(d.totalPL, c),
+
+        d.totalPL
+
+    );
+
+
+    // 行情來源
+
+    setText(
+
+        "rQuoteSource",
+
+        quoteSource
+
+    );
+
 
     // 客戶損益摘要
+
     let message =
-        "依目前輸入股價試算，" +
-        "計入累計利息及碎股現金後，" +
-        "整體投資損益為 " +
-        signedMoney(d.totalPL, c) +
-        "，總報酬率為 " +
-        percent(d.returnRate) + "。";
+
+        "計入累計利息及碎股換算現金後，" +
+
+        "目前整體投資總報酬率為 " +
+
+        percent(d.returnRate) +
+
+        "。";
+
+    const gap =
+
+        d.breakEven - d.latest;
+
+    const epsilon =
+
+        Math.max(
+
+            1,
+
+            Math.abs(d.breakEven)
+
+        ) * 1e-10;
+
 
     if (d.breakEven <= 0) {
 
         message +=
+
             "依本次試算條件，" +
-            "累計利息及碎股現金已達原始本金，" +
+
+            "累計利息及碎股換算現金已達原始本金，" +
+
             "理論損益平衡價格不高於零。";
 
-    } else if (d.latest < d.breakEven) {
-
-        const gap =
-            d.breakEven - d.latest;
+    } else if (gap > epsilon) {
 
         message +=
+
             "目前股價距離損益平衡點尚差 " +
-            price(gap, c) + "。";
+
+            price(gap, c) +
+
+            "。";
 
         if (d.latest > 0) {
 
             const rise =
-                gap / d.latest * 100;
+
+                gap /
+
+                d.latest *
+
+                100;
 
             message +=
+
                 "股價需上漲約 " +
+
                 formatNumber(rise) +
+
                 "%，方可達到整體投資損益兩平。";
+
         }
 
-    } else if (d.latest > d.breakEven) {
-
-        const gap =
-            d.latest - d.breakEven;
+    } else if (gap < -epsilon) {
 
         const buffer =
-            gap / d.latest * 100;
+
+            (d.latest - d.breakEven) /
+
+            d.latest *
+
+            100;
 
         message +=
+
             "目前股價已高於損益平衡點，" +
-            "距離損益平衡點約有 " +
+
+            "若其他條件不變，股價下跌約 " +
+
             formatNumber(buffer) +
-            "% 的股價下跌空間。";
+
+            "% 時，整體投資將回到損益平衡點。";
 
     } else {
 
         message +=
-            "目前股價正處於整體投資損益平衡點。";
+
+            "目前股價已達整體投資損益平衡點。";
+
     }
 
-    setText("summary", message);
+    setText(
+
+        "summaryText",
+
+        message
+
+    );
 
     $("report").hidden = false;
 
-    drawChart(d);
 }
 
 
 // ==================================
-// 股價損益曲線圖
-// ==================================
-
-function drawChart(d) {
-
-    const canvas = $("chart");
-    const ctx = canvas.getContext("2d");
-
-    const W = canvas.width;
-    const H = canvas.height;
-
-    ctx.clearRect(0, 0, W, H);
-
-    const left = 110;
-    const right = W - 30;
-    const top = 30;
-    const bottom = H - 55;
-
-    const maxPrice = Math.max(
-        d.latest,
-        d.breakEven,
-        d.strike,
-        1
-    ) * 1.3;
-
-    const minPrice = 0;
-
-    const profit = p =>
-        (p - d.breakEven) * d.totalShares;
-
-    const low = Math.min(
-        profit(minPrice), 0
-    );
-
-    const high = Math.max(
-        profit(maxPrice), 0
-    );
-
-    const padding = Math.max(
-        (high - low) * 0.1, 1
-    );
-
-    const minPL = low - padding;
-    const maxPL = high + padding;
-
-    const X = p =>
-        left +
-        (p - minPrice) /
-        (maxPrice - minPrice) *
-        (right - left);
-
-    const Y = pl =>
-        bottom -
-        (pl - minPL) /
-        (maxPL - minPL) *
-        (bottom - top);
-
-    ctx.font = "13px Microsoft JhengHei, sans-serif";
-
-    // 水平格線與縱軸標示
-    for (let i = 0; i <= 4; i++) {
-
-        const value =
-            minPL + (maxPL - minPL) * i / 4;
-
-        const y = Y(value);
-
-        ctx.strokeStyle = "#e1e6ed";
-        ctx.lineWidth = 1;
-
-        ctx.beginPath();
-        ctx.moveTo(left, y);
-        ctx.lineTo(right, y);
-        ctx.stroke();
-
-        ctx.fillStyle = "#536174";
-        ctx.textAlign = "right";
-
-        ctx.fillText(
-            formatNumber(value, 0),
-            left - 8, y + 4
-        );
-    }
-
-    // 零損益線
-    ctx.strokeStyle = "#8994a3";
-    ctx.setLineDash([5, 5]);
-
-    ctx.beginPath();
-    ctx.moveTo(left, Y(0));
-    ctx.lineTo(right, Y(0));
-    ctx.stroke();
-
-    ctx.setLineDash([]);
-
-    // 損益線
-    function drawSegment(a, b, color) {
-
-        if (b <= a) return;
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
-
-        ctx.beginPath();
-        ctx.moveTo(X(a), Y(profit(a)));
-        ctx.lineTo(X(b), Y(profit(b)));
-        ctx.stroke();
-    }
-
-    const split = Math.max(
-        minPrice,
-        Math.min(maxPrice, d.breakEven)
-    );
-
-    drawSegment(minPrice, split, "#16834b");
-    drawSegment(split, maxPrice, "#c62828");
-
-    // 損益平衡點
-    if (d.breakEven >= 0 &&
-        d.breakEven <= maxPrice) {
-
-        ctx.fillStyle = "#b69a60";
-
-        ctx.beginPath();
-        ctx.arc(
-            X(d.breakEven),
-            Y(0),
-            6, 0, Math.PI * 2
-        );
-        ctx.fill();
-    }
-
-    // 最新股價位置
-    ctx.fillStyle = "#142e4c";
-
-    ctx.beginPath();
-    ctx.arc(
-        X(d.latest),
-        Y(profit(d.latest)),
-        6, 0, Math.PI * 2
-    );
-    ctx.fill();
-
-    // 橫軸股價
-    ctx.fillStyle = "#536174";
-    ctx.textAlign = "center";
-
-    for (let i = 0; i <= 5; i++) {
-
-        const p = maxPrice * i / 5;
-
-        ctx.fillText(
-            formatNumber(p, 2),
-            X(p),
-            bottom + 20
-        );
-    }
-
-    ctx.fillText(
-        "股票價格（" + d.currency + "）",
-        (left + right) / 2,
-        H - 10
-    );
-
-    ctx.textAlign = "left";
-
-    ctx.fillText(
-        "整體損益（" + d.currency + "）",
-        left, 17
-    );
-
-    // 圖例
-    ctx.fillStyle = "#142e4c";
-    ctx.fillRect(W - 310, 5, 10, 10);
-
-    ctx.fillText(
-        "最新股價",
-        W - 294, 15
-    );
-
-    ctx.fillStyle = "#b69a60";
-    ctx.fillRect(W - 190, 5, 10, 10);
-
-    ctx.fillText(
-        "損益平衡點",
-        W - 174, 15
-    );
-}
-
-
-// ==================================
-// 列印及其他功能
+// 列印／另存 PDF
 // ==================================
 
 function printReport() {
 
-    // 列印前重新計算，避免舊資料
-    if (!calculate()) return;
+    if (!calculate()) {
+
+        return;
+
+    }
 
     window.print();
+
 }
+
+
+// ==================================
+// 清除資料
+// ==================================
 
 function resetForm() {
 
+    clearTimeout(quoteTimer);
+
+    cancelQuoteRequest();
+
     $("fcnForm").reset();
+
     $("reportDate").value = today();
 
+    quoteSource = "使用者手動輸入";
+
     invalidateReport();
+
+    showQuoteStatus(
+
+        "資料已清除，請重新輸入商品條件。"
+
+    );
+
 }
+
+
+// ==================================
+// 內建試算範例
+// ==================================
 
 function loadExample() {
 
-    $("customer").value = "王先生（試算範例）";
-    $("productCode").value = "FCN-DEMO";
-    $("currency").value = "USD";
-    $("principal").value = 100000;
-    $("months").value = 6;
-    $("coupon").value = 12;
-    $("stock").value = "範例股票";
-    $("strike").value = 150;
-    $("valuation").value = 120;
-    $("latest").value = 140;
-    $("priceDate").value = "";
-    $("reportDate").value = today();
+    clearTimeout(quoteTimer);
+
+    cancelQuoteRequest();
+
+    $("customer").value =
+        "王先生（試算範例）";
+
+    $("productCode").value =
+        "FCN-DEMO";
+
+    $("currency").value =
+        "USD";
+
+    $("principal").value =
+        100000;
+
+    $("months").value =
+        6;
+
+    $("coupon").value =
+        12;
+
+    $("ticker").value =
+        "DEMO";
+
+    $("stockName").value =
+        "假設股票";
+
+    $("strike").value =
+        150;
+
+    $("valuation").value =
+        120;
+
+    $("latest").value =
+        140;
+
+    $("priceDate").value =
+        today();
+
+    $("reportDate").value =
+        today();
+
+    quoteSource =
+        "內建假設案例，非真實市場行情";
+
+    showQuoteStatus(
+
+        "目前為內建試算範例，" +
+
+        "所有股價均為假設數值，" +
+
+        "並非實際市場行情。"
+
+    );
 
     calculate();
+
 }
 
 </script>
