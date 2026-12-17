@@ -3649,7 +3649,1296 @@ function loadExample() {
 addPosition();
 
 </script>
+<style>
 
+.quote-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.quote-update {
+    background: #987b40;
+    color: white;
+    font-size: 17px;
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.quote-update-all {
+    background: #142e4c;
+    color: white;
+    font-size: 21px;
+    padding: 16px 25px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.quote-message {
+    font-size: 15px;
+    line-height: 1.7;
+    margin-top: 10px;
+    color: #687587;
+    overflow-wrap: anywhere;
+}
+
+.quote-success {
+    color: #16834b;
+    font-weight: bold;
+}
+
+.quote-failed {
+    color: #c62828;
+    font-weight: bold;
+}
+
+.quote-loading {
+    color: #987b40;
+}
+
+.quote-link {
+    display: inline-block;
+    color: #23486d;
+    font-size: 15px;
+    margin-top: 8px;
+    text-decoration: underline;
+}
+
+@media print {
+
+    .quote-tools,
+    .quote-message,
+    .quote-update-all,
+    .quote-link {
+        display: none !important;
+    }
+
+}
+
+</style>
+
+<script>
+
+(() => {
+
+    // =====================================
+    // FCN 4.1 股價更新模組
+    // =====================================
+
+    const quoteCache = new Map();
+
+    const pendingQuotes = new Map();
+
+    const positionStates = new WeakMap();
+
+    const CACHE_TIME = 60 * 1000;
+
+
+    // =====================================
+    // 股票代號轉換
+    // =====================================
+
+    function getStockSymbol(position) {
+
+        const ticker = position.querySelector(
+            '[data-field="ticker"]'
+        ).value.trim().toUpperCase();
+
+        const currency = position.querySelector(
+            '[data-field="currency"]'
+        ).value;
+
+        if (!ticker) {
+
+            throw new Error("請先輸入股票代號。");
+
+        }
+
+        if (currency === "JPY") {
+
+            const code = ticker.replace(
+                /\.(T|JP)$/i, ""
+            );
+
+            if (!/^[0-9][0-9A-Z]{3}$/.test(code)) {
+
+                throw new Error(
+                    "請輸入正確的日本股票代號。"
+                );
+
+            }
+
+            return {
+
+                ticker: code,
+
+                currency: currency,
+
+                symbol: code.toLowerCase() + ".jp",
+
+                yahoo: code + ".T"
+
+            };
+
+        }
+
+        const code = ticker.replace(/\.US$/i, "");
+
+        if (!/^[A-Z][A-Z0-9.-]{0,14}$/.test(code)) {
+
+            throw new Error(
+                "請輸入正確的美股代號。"
+            );
+
+        }
+
+        return {
+
+            ticker: code,
+
+            currency: currency,
+
+            symbol: code.toLowerCase() + ".us",
+
+            yahoo: code.replace(/\./g, "-")
+
+        };
+
+    }
+
+
+    // =====================================
+    // 取得市場當地日期與時間
+    // =====================================
+
+    function marketTime(currency) {
+
+        const timezone = currency === "JPY"
+
+            ? "Asia/Tokyo"
+
+            : "America/New_York";
+
+        const parts = new Intl.DateTimeFormat(
+
+            "en-US",
+
+            {
+
+                timeZone: timezone,
+
+                year: "numeric",
+
+                month: "2-digit",
+
+                day: "2-digit",
+
+                hour: "2-digit",
+
+                minute: "2-digit",
+
+                hourCycle: "h23"
+
+            }
+
+        ).formatToParts(new Date());
+
+        const get = type =>
+
+            parts.find(p => p.type === type)?.value;
+
+        return {
+
+            date:
+
+                get("year") + "-" +
+
+                get("month") + "-" +
+
+                get("day"),
+
+            minutes:
+
+                Number(get("hour")) * 60 +
+
+                Number(get("minute"))
+
+        };
+
+    }
+
+
+    // =====================================
+    // 解析 Stooq 日線 CSV
+    // =====================================
+
+    function parseCSV(text, stock) {
+
+        const lines = text.trim().split(/\r?\n/);
+
+        if (lines.length < 2) {
+
+            throw new Error("查無日線行情。");
+
+        }
+
+        const headers = lines[0]
+
+            .replace(/^\uFEFF/, "")
+
+            .split(",")
+
+            .map(v => v.trim().toLowerCase());
+
+        const dateIndex = headers.indexOf("date");
+
+        const closeIndex = headers.indexOf("close");
+
+        if (dateIndex < 0 || closeIndex < 0) {
+
+            throw new Error("行情格式不正確。");
+
+        }
+
+        const market = marketTime(stock.currency);
+
+        // 收盤後預留30分鐘
+        // 避免盤中價格被誤認為收盤價
+
+        const safeClose = stock.currency === "JPY"
+
+            ? 16 * 60
+
+            : 16 * 60 + 30;
+
+        const records = [];
+
+        for (let i = 1; i < lines.length; i++) {
+
+            const columns = lines[i].split(",");
+
+            const date = columns[dateIndex]?.trim();
+
+            const rawClose = columns[closeIndex]?.trim();
+
+            if (!rawClose) continue;
+
+            const close = Number(rawClose);
+
+            if (
+
+                !date ||
+
+                !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+
+                !Number.isFinite(close) ||
+
+                close <= 0
+
+            ) {
+
+                continue;
+
+            }
+
+            if (date > market.date) continue;
+
+            if (
+
+                date === market.date &&
+
+                market.minutes < safeClose
+
+            ) {
+
+                continue;
+
+            }
+
+            records.push({
+
+                date: date,
+
+                close: close
+
+            });
+
+        }
+
+        records.sort(
+
+            (a, b) => b.date.localeCompare(a.date)
+
+        );
+
+        if (!records.length) {
+
+            throw new Error(
+                "尚未取得完整日線收盤價。"
+            );
+
+        }
+
+        return {
+
+            ...records[0],
+
+            source: "Stooq 日線行情",
+
+            symbol: stock.symbol
+
+        };
+
+    }
+
+
+    // =====================================
+    // 網路請求
+    // =====================================
+
+    async function fetchWithTimeout(url) {
+
+        const controller = new AbortController();
+
+        const timer = setTimeout(
+
+            () => controller.abort(),
+
+            10000
+
+        );
+
+        try {
+
+            const response = await fetch(url, {
+
+                method: "GET",
+
+                mode: "cors",
+
+                cache: "no-store",
+
+                credentials: "omit",
+
+                referrerPolicy: "no-referrer",
+
+                signal: controller.signal
+
+            });
+
+            if (!response.ok) {
+
+                throw new Error(
+
+                    "行情伺服器錯誤：" +
+
+                    response.status
+
+                );
+
+            }
+
+            return await response.text();
+
+        } finally {
+
+            clearTimeout(timer);
+
+        }
+
+    }
+
+
+    // =====================================
+    // 取得最新日線行情
+    // =====================================
+
+    async function requestQuote(stock) {
+
+        const now = new Date();
+
+        const start = new Date(
+
+            now.getTime() -
+
+            30 * 24 * 60 * 60 * 1000
+
+        );
+
+        const dateString = date =>
+
+            date.toISOString()
+
+                .slice(0, 10)
+
+                .replace(/-/g, "");
+
+        const url =
+
+            "https://stooq.com/q/d/l/?" +
+
+            "s=" + encodeURIComponent(stock.symbol) +
+
+            "&i=d" +
+
+            "&d1=" + dateString(start) +
+
+            "&d2=" + dateString(now);
+
+        const csv = await fetchWithTimeout(url);
+
+        return parseCSV(csv, stock);
+
+    }
+
+
+    // =====================================
+    // 相同股票共用行情請求
+    // =====================================
+
+    async function getQuote(stock) {
+
+        const key = stock.symbol;
+
+        const cached = quoteCache.get(key);
+
+        if (
+
+            cached &&
+
+            Date.now() - cached.time < CACHE_TIME
+
+        ) {
+
+            return cached.quote;
+
+        }
+
+        if (pendingQuotes.has(key)) {
+
+            return pendingQuotes.get(key);
+
+        }
+
+        const task = requestQuote(stock)
+
+            .then(quote => {
+
+                quoteCache.set(key, {
+
+                    time: Date.now(),
+
+                    quote: quote
+
+                });
+
+                return quote;
+
+            })
+
+            .finally(() => {
+
+                pendingQuotes.delete(key);
+
+            });
+
+        pendingQuotes.set(key, task);
+
+        return task;
+
+    }
+
+
+    // =====================================
+    // 行情狀態訊息
+    // =====================================
+
+    function setQuoteMessage(
+
+        position,
+
+        message,
+
+        type = "",
+
+        stock = null
+
+    ) {
+
+        const box = position.querySelector(
+
+            ".quote-message"
+
+        );
+
+        if (!box) return;
+
+        box.className =
+
+            "quote-message " + type;
+
+        box.textContent = message;
+
+        if (stock) {
+
+            const br = document.createElement("br");
+
+            const link = document.createElement("a");
+
+            link.className = "quote-link";
+
+            link.href =
+
+                "https://finance.yahoo.com/quote/" +
+
+                encodeURIComponent(stock.yahoo) +
+
+                "/history/";
+
+            link.target = "_blank";
+
+            link.rel = "noopener noreferrer";
+
+            link.textContent = "手動查詢歷史收盤價";
+
+            box.appendChild(br);
+
+            box.appendChild(link);
+
+        }
+
+    }
+
+
+    // =====================================
+    // 部位狀態
+    // =====================================
+
+    function getState(position) {
+
+        if (!positionStates.has(position)) {
+
+            positionStates.set(position, {
+
+                version: 0,
+
+                timer: null,
+
+                loading: false
+
+            });
+
+        }
+
+        return positionStates.get(position);
+
+    }
+
+
+    // =====================================
+    // 單筆部位更新股價
+    // =====================================
+
+    async function updatePositionQuote(
+
+        position,
+
+        refreshReport = true
+
+    ) {
+
+        if (!position || !position.isConnected) {
+
+            return false;
+
+        }
+
+        const state = getState(position);
+
+        clearTimeout(state.timer);
+
+        const version = ++state.version;
+
+        let stock;
+
+        try {
+
+            stock = getStockSymbol(position);
+
+        } catch (error) {
+
+            setQuoteMessage(
+
+                position,
+
+                error.message,
+
+                "quote-failed"
+
+            );
+
+            return false;
+
+        }
+
+        const latestInput = position.querySelector(
+
+            '[data-field="latest"]'
+
+        );
+
+        const button = position.querySelector(
+
+            ".quote-update"
+
+        );
+
+        state.loading = true;
+
+        if (button) {
+
+            button.disabled = true;
+
+            button.textContent = "更新中……";
+
+        }
+
+        setQuoteMessage(
+
+            position,
+
+            "正在查詢 " +
+
+            stock.ticker +
+
+            " 最新收盤價……",
+
+            "quote-loading"
+
+        );
+
+        try {
+
+            const quote = await getQuote(stock);
+
+            // 避免股票代號修改後，
+            // 舊行情覆蓋新部位
+
+            if (
+
+                !position.isConnected ||
+
+                version !== state.version ||
+
+                getStockSymbol(position).symbol !==
+
+                    stock.symbol
+
+            ) {
+
+                return false;
+
+            }
+
+            latestInput.value = quote.close;
+
+            position.dataset.quoteSource = quote.source;
+
+            position.dataset.quoteDate = quote.date;
+
+            setQuoteMessage(
+
+                position,
+
+                "更新成功｜" +
+
+                stock.ticker +
+
+                "｜" +
+
+                stock.currency + " " +
+
+                quote.close +
+
+                "｜行情日期：" +
+
+                quote.date +
+
+                "（請核對正式行情）",
+
+                "quote-success"
+
+            );
+
+            if (refreshReport) {
+
+                refreshExistingReport();
+
+            }
+
+            return true;
+
+        } catch (error) {
+
+            if (
+
+                !position.isConnected ||
+
+                version !== state.version
+
+            ) {
+
+                return false;
+
+            }
+
+            setQuoteMessage(
+
+                position,
+
+                "無法取得最新收盤價，" +
+
+                "已保留原輸入價格。" +
+
+                "請確認行情後手動修改。",
+
+                "quote-failed",
+
+                stock
+
+            );
+
+            return false;
+
+        } finally {
+
+            if (version === state.version) {
+
+                state.loading = false;
+
+                if (button) {
+
+                    button.disabled = false;
+
+                    button.textContent =
+
+                        "更新最新收盤價";
+
+                }
+
+            }
+
+        }
+
+    }
+
+
+    // =====================================
+    // 更新已產生的客戶報告
+    // =====================================
+
+    function refreshExistingReport() {
+
+        const report = document.getElementById(
+
+            "report"
+
+        );
+
+        const form = document.getElementById(
+
+            "fcnForm"
+
+        );
+
+        if (
+
+            report &&
+
+            !report.hidden &&
+
+            form.checkValidity()
+
+        ) {
+
+            generateReport();
+
+        }
+
+    }
+
+
+    // =====================================
+    // 一鍵更新全部部位
+    // =====================================
+
+    async function updateAllQuotes() {
+
+        const button = document.getElementById(
+
+            "updateAllQuotesButton"
+
+        );
+
+        const status = document.getElementById(
+
+            "allQuotesStatus"
+
+        );
+
+        const positions = Array.from(
+
+            document.querySelectorAll(".position")
+
+        );
+
+        button.disabled = true;
+
+        button.textContent = "正在更新全部股價……";
+
+        status.textContent = "正在查詢行情，請稍候。";
+
+        quoteCache.clear();
+
+        let success = 0;
+
+        let failed = 0;
+
+        try {
+
+            const results = await Promise.all(
+
+                positions.map(position =>
+
+                    updatePositionQuote(
+
+                        position,
+
+                        false
+
+                    )
+
+                )
+
+            );
+
+            success = results.filter(Boolean).length;
+
+            failed = results.length - success;
+
+            status.textContent =
+
+                "更新完成｜成功：" +
+
+                success +
+
+                " 筆｜失敗：" +
+
+                failed +
+
+                " 筆。" +
+
+                (
+
+                    failed > 0
+
+                    ? "未更新部位請確認原有價格。"
+
+                    : ""
+
+                );
+
+            refreshExistingReport();
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent =
+
+                "一鍵更新全部股票收盤價";
+
+        }
+
+    }
+
+
+    // =====================================
+    // 安裝單筆部位行情按鈕
+    // =====================================
+
+    function installPositionQuote(position) {
+
+        if (position.dataset.quoteInstalled) {
+
+            return;
+
+        }
+
+        position.dataset.quoteInstalled = "true";
+
+        const ticker = position.querySelector(
+
+            '[data-field="ticker"]'
+
+        );
+
+        const currency = position.querySelector(
+
+            '[data-field="currency"]'
+
+        );
+
+        const latest = position.querySelector(
+
+            '[data-field="latest"]'
+
+        );
+
+        if (!ticker || !currency || !latest) {
+
+            return;
+
+        }
+
+        const tools = document.createElement("div");
+
+        tools.className = "quote-tools";
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "quote-update";
+
+        button.textContent = "更新最新收盤價";
+
+        button.addEventListener("click", () => {
+
+            try {
+
+                const stock = getStockSymbol(position);
+
+                quoteCache.delete(stock.symbol);
+
+            } catch (error) {
+
+                // 由更新函式顯示錯誤
+
+            }
+
+            updatePositionQuote(position);
+
+        });
+
+        tools.appendChild(button);
+
+        const message = document.createElement("div");
+
+        message.className = "quote-message";
+
+        message.textContent =
+
+            "輸入股票代號後，自動嘗試查詢收盤價。";
+
+        latest.insertAdjacentElement(
+
+            "afterend",
+
+            tools
+
+        );
+
+        tools.insertAdjacentElement(
+
+            "afterend",
+
+            message
+
+        );
+
+
+        // 股票代號或幣別改變
+
+        function scheduleQuote() {
+
+            const state = getState(position);
+
+            clearTimeout(state.timer);
+
+            state.version++;
+
+            state.loading = false;
+
+            button.disabled = false;
+
+            button.textContent = "更新最新收盤價";
+
+            // 股票代號改變時清除舊股價，
+            // 避免將其他股票價格誤用
+
+            latest.value = "";
+
+            delete position.dataset.quoteSource;
+
+            delete position.dataset.quoteDate;
+
+            if (typeof invalidateReport === "function") {
+
+                invalidateReport();
+
+            }
+
+            if (!ticker.value.trim()) {
+
+                setQuoteMessage(
+
+                    position,
+
+                    "請輸入股票代號。"
+
+                );
+
+                return;
+
+            }
+
+            setQuoteMessage(
+
+                position,
+
+                "等待股票代號輸入完成……"
+
+            );
+
+            state.timer = setTimeout(() => {
+
+                updatePositionQuote(position);
+
+            }, 1000);
+
+        }
+
+        ticker.addEventListener(
+
+            "input",
+
+            scheduleQuote
+
+        );
+
+        currency.addEventListener(
+
+            "change",
+
+            scheduleQuote
+
+        );
+
+
+        // 手動修改價格時，
+        // 不允許舊的網路請求覆蓋手動價格
+
+        latest.addEventListener("input", () => {
+
+            const state = getState(position);
+
+            clearTimeout(state.timer);
+
+            state.version++;
+
+            state.loading = false;
+
+            button.disabled = false;
+
+            button.textContent = "更新最新收盤價";
+
+            position.dataset.quoteSource = "手動輸入";
+
+            delete position.dataset.quoteDate;
+
+            setQuoteMessage(
+
+                position,
+
+                "目前使用手動輸入的股票收盤價。"
+
+            );
+
+        });
+
+    }
+
+
+    // =====================================
+    // 安裝全部更新按鈕
+    // =====================================
+
+    function installUpdateAllButton() {
+
+        if (
+
+            document.getElementById(
+
+                "updateAllQuotesButton"
+
+            )
+
+        ) {
+
+            return;
+
+        }
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "no-print";
+
+        wrapper.style.marginBottom = "22px";
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.id = "updateAllQuotesButton";
+
+        button.className = "quote-update-all";
+
+        button.textContent =
+
+            "一鍵更新全部股票收盤價";
+
+        button.addEventListener(
+
+            "click",
+
+            updateAllQuotes
+
+        );
+
+        const status = document.createElement("div");
+
+        status.id = "allQuotesStatus";
+
+        status.className = "quote-message";
+
+        status.textContent =
+
+            "支援美股及日股，無須 API Key。" +
+
+            "行情更新失敗時，請手動確認價格。";
+
+        wrapper.appendChild(button);
+
+        wrapper.appendChild(status);
+
+        const positions = document.getElementById(
+
+            "positions"
+
+        );
+
+        positions.parentNode.insertBefore(
+
+            wrapper,
+
+            positions
+
+        );
+
+    }
+
+
+    // =====================================
+    // 更新報告行情備註
+    // =====================================
+
+    function updateReportNotes() {
+
+        const notes = document.querySelector(
+
+            "#report .notes"
+
+        );
+
+        if (!notes) return;
+
+        notes.innerHTML = `
+
+            本報告依輸入之商品條件及股票價格進行試算，
+            假設商品期間之利息全數領取。
+            實際承接股數、碎股現金及已領利息，
+            仍應以正式交易及帳務紀錄為準。
+
+            財產交易損失認列係依指定公式試算，
+            實際認列應依相關稅務規定及公司作業為準。
+
+            股票價格採公開日線行情或手動輸入，
+            可能存在延遲、歷史價格調整或資料差異，
+            請以正式市場行情為準。
+
+            本報告未計入交易手續費、相關稅負、
+            匯率變動、後續股票股利及其他費用。
+
+            目標股價及目標報酬率均屬假設情境，
+            不代表未來股價預測或獲利保證。
+
+            不同幣別之投資金額與損益分別統計，
+            未進行跨幣別換算。
+
+            本報告僅供投資損益分析參考。
+
+        `;
+
+    }
+
+
+    // =====================================
+    // 初始化
+    // =====================================
+
+    function initializeQuoteModule() {
+
+        installUpdateAllButton();
+
+        document.querySelectorAll(".position")
+
+            .forEach(installPositionQuote);
+
+        updateReportNotes();
+
+        // 新增或複製部位時，
+        // 自動安裝股價更新功能
+
+        const observer = new MutationObserver(() => {
+
+            document.querySelectorAll(".position")
+
+                .forEach(installPositionQuote);
+
+        });
+
+        observer.observe(
+
+            document.getElementById("positions"),
+
+            {
+
+                childList: true
+
+            }
+
+        );
+
+    }
+
+    initializeQuoteModule();
+
+})();
+
+</script>
 </body>
 
 </html>
