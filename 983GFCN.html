@@ -6,7 +6,139 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>FCN 多部位投資損益分析系統 5.0</title>
+/* ===================================
+   全系統文字置中
+=================================== */
 
+body,
+h1, h2, h3, h4,
+label,
+input,
+select,
+option,
+button,
+th,
+td,
+td.key,
+td.value,
+td.center,
+.description,
+.quote-status,
+.scenario-note,
+.customer-name,
+.position-title,
+.position-report-title,
+.section-title,
+.summary,
+.summary-title,
+.summary-total,
+.notes,
+.footer,
+#error {
+    text-align: center !important;
+}
+
+/* 輸入欄位提示文字置中 */
+
+input::placeholder {
+    text-align: center;
+}
+
+/* 客戶姓名輸入區置中 */
+
+.customer-box {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 按鈕及操作區置中 */
+
+.buttons,
+.position-actions,
+.quote-tools,
+.check-row {
+    justify-content: center;
+}
+
+/* 部位標題置中 */
+
+.position-header {
+    justify-content: center;
+    flex-direction: column;
+}
+
+/* 報告客戶姓名及製作日期置中 */
+
+.report-meta {
+    justify-content: center;
+    gap: 8px 30px;
+}
+
+/* 投資損益摘要置中 */
+
+.summary-top {
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* 表格文字水平及垂直置中 */
+
+table th,
+table td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* 報告區塊標題置中 */
+
+.section-title {
+    border-left: none;
+    border-bottom: 2px solid var(--gold);
+    padding: 0 0 6px;
+}
+
+/* 情境試算區塊置中 */
+
+.target-box {
+    border-left: none;
+    border-top: 3px solid var(--gold);
+}
+
+/* A4列印時維持全部文字置中 */
+
+@media print {
+
+    body,
+    .report-page,
+    .report-header,
+    .report-meta,
+    .section-title,
+    .summary,
+    .notes,
+    table th,
+    table td {
+        text-align: center !important;
+        vertical-align: middle !important;
+    }
+
+    .report-meta {
+        justify-content: center;
+    }
+
+    .summary-top {
+        justify-content: center;
+        flex-direction: row;
+        gap: 15px;
+    }
+
+    .section-title {
+        border-left: none;
+        border-bottom: 1.5px solid var(--gold);
+        padding: 0 0 4px;
+    }
+
+}
 <style>
 
 :root {
