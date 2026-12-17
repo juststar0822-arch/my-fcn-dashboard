@@ -5,146 +5,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>FCN 多部位投資損益分析系統 5.0</title>
-/* ===================================
-   全系統文字置中
-=================================== */
+<title>FCN 多部位投資損益分析系統 5.1</title>
 
-body,
-h1, h2, h3, h4,
-label,
-input,
-select,
-option,
-button,
-th,
-td,
-td.key,
-td.value,
-td.center,
-.description,
-.quote-status,
-.scenario-note,
-.customer-name,
-.position-title,
-.position-report-title,
-.section-title,
-.summary,
-.summary-title,
-.summary-total,
-.notes,
-.footer,
-#error {
-    text-align: center !important;
-}
-
-/* 輸入欄位提示文字置中 */
-
-input::placeholder {
-    text-align: center;
-}
-
-/* 客戶姓名輸入區置中 */
-
-.customer-box {
-    margin-left: auto;
-    margin-right: auto;
-}
-
-/* 按鈕及操作區置中 */
-
-.buttons,
-.position-actions,
-.quote-tools,
-.check-row {
-    justify-content: center;
-}
-
-/* 部位標題置中 */
-
-.position-header {
-    justify-content: center;
-    flex-direction: column;
-}
-
-/* 報告客戶姓名及製作日期置中 */
-
-.report-meta {
-    justify-content: center;
-    gap: 8px 30px;
-}
-
-/* 投資損益摘要置中 */
-
-.summary-top {
-    justify-content: center;
-    flex-direction: column;
-    gap: 5px;
-}
-
-/* 表格文字水平及垂直置中 */
-
-table th,
-table td {
-    text-align: center !important;
-    vertical-align: middle !important;
-}
-
-/* 報告區塊標題置中 */
-
-.section-title {
-    border-left: none;
-    border-bottom: 2px solid var(--gold);
-    padding: 0 0 6px;
-}
-
-/* 情境試算區塊置中 */
-
-.target-box {
-    border-left: none;
-    border-top: 3px solid var(--gold);
-}
-
-/* A4列印時維持全部文字置中 */
-
-@media print {
-
-    body,
-    .report-page,
-    .report-header,
-    .report-meta,
-    .section-title,
-    .summary,
-    .notes,
-    table th,
-    table td {
-        text-align: center !important;
-        vertical-align: middle !important;
-    }
-
-    .report-meta {
-        justify-content: center;
-    }
-
-    .summary-top {
-        justify-content: center;
-        flex-direction: row;
-        gap: 15px;
-    }
-
-    .section-title {
-        border-left: none;
-        border-bottom: 1.5px solid var(--gold);
-        padding: 0 0 4px;
-    }
-
-}
 <style>
+
+/* =====================================
+   系統配色
+===================================== */
 
 :root {
     --navy: #142e4c;
     --navy-light: #23486d;
     --gold: #b69a60;
+    --gold-dark: #987b40;
     --gold-light: #f8f4e9;
     --bg: #edf1f6;
     --border: #d5dde7;
@@ -162,9 +35,12 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    font-family: "Microsoft JhengHei",
+                 "PingFang TC",
+                 sans-serif;
     font-size: 19px;
     font-variant-numeric: tabular-nums;
+    text-align: center;
 }
 
 .container {
@@ -183,6 +59,7 @@ body {
 
 h1, h2, h3, h4 {
     margin-top: 0;
+    text-align: center;
 }
 
 h2 {
@@ -196,13 +73,20 @@ h2 {
     font-size: 16px;
     line-height: 1.7;
     margin-bottom: 20px;
+    text-align: center;
 }
+
+
+/* =====================================
+   輸入欄位
+===================================== */
 
 label {
     display: block;
     font-weight: bold;
     margin-bottom: 8px;
     font-size: 18px;
+    text-align: center;
 }
 
 input, select {
@@ -214,26 +98,40 @@ input, select {
     font-size: 20px;
     color: var(--text);
     font-family: inherit;
+    text-align: center;
+    text-align-last: center;
 }
 
-input:focus, select:focus {
+input:focus,
+select:focus {
     outline: 2px solid var(--gold);
 }
 
 input::placeholder {
     color: #9ba5b1;
+    text-align: center;
+}
+
+option {
+    text-align: center;
 }
 
 .customer-box {
     max-width: 600px;
-    margin-bottom: 20px;
+    margin: 0 auto 20px;
 }
 
 .form-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
+
+
+/* =====================================
+   按鈕
+===================================== */
 
 button {
     border: 0;
@@ -245,6 +143,7 @@ button {
     font-weight: bold;
     font-family: inherit;
     cursor: pointer;
+    text-align: center;
 }
 
 button:hover {
@@ -257,7 +156,7 @@ button:disabled {
 }
 
 button.gold {
-    background: #987b40;
+    background: var(--gold-dark);
 }
 
 button.gray {
@@ -276,9 +175,15 @@ button.small {
 .buttons {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
     margin: 18px 0;
 }
+
+
+/* =====================================
+   FCN 部位輸入區
+===================================== */
 
 .position {
     border: 1px solid var(--border);
@@ -292,9 +197,9 @@ button.small {
     color: white;
     padding: 15px 20px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
-    flex-wrap: wrap;
     gap: 12px;
 }
 
@@ -306,12 +211,18 @@ button.small {
 .position-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 8px;
 }
 
 .position-body {
     padding: 24px;
 }
+
+
+/* =====================================
+   情境試算輸入區
+===================================== */
 
 .scenario-box {
     background: #f4f7fa;
@@ -329,13 +240,15 @@ button.small {
 
 .scenario-group {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
     gap: 24px;
 }
 
 .scenario-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns:
+        minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
     margin-bottom: 9px;
@@ -347,7 +260,7 @@ button.small {
 
 .target-box {
     background: var(--gold-light);
-    border-left: 4px solid var(--gold);
+    border-top: 3px solid var(--gold);
     padding: 16px;
     margin-top: 20px;
 }
@@ -358,6 +271,7 @@ button.small {
 
 .check-row {
     display: flex;
+    justify-content: center;
     align-items: center;
     gap: 10px;
     margin: 20px 0;
@@ -369,9 +283,15 @@ button.small {
     flex-shrink: 0;
 }
 
+
+/* =====================================
+   股票行情更新
+===================================== */
+
 .quote-tools {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 8px;
     margin-top: 9px;
 }
@@ -382,10 +302,21 @@ button.small {
     margin-top: 7px;
     color: var(--muted);
     overflow-wrap: anywhere;
+    text-align: center;
 }
 
 .quote-status a {
     color: var(--navy-light);
+}
+
+.quote-success {
+    color: var(--green);
+    font-weight: bold;
+}
+
+.quote-failed {
+    color: var(--red);
+    font-weight: bold;
 }
 
 #error {
@@ -393,7 +324,13 @@ button.small {
     white-space: pre-line;
     line-height: 1.7;
     font-size: 17px;
+    text-align: center;
 }
+
+
+/* =====================================
+   損益顏色
+===================================== */
 
 .positive {
     color: var(--red);
@@ -415,19 +352,21 @@ button.small {
 }
 
 
-/* ===================================
-   客戶報告版面
-=================================== */
+/* =====================================
+   客戶報告
+===================================== */
 
 #report {
     background: white;
     border-radius: 10px;
     overflow: hidden;
+    text-align: center;
 }
 
 .report-page {
     padding: 25px;
     margin-bottom: 20px;
+    text-align: center;
 }
 
 .report-header {
@@ -436,6 +375,7 @@ button.small {
     padding: 22px 25px;
     border-bottom: 4px solid var(--gold);
     margin-bottom: 16px;
+    text-align: center;
 }
 
 .brand {
@@ -444,22 +384,25 @@ button.small {
     letter-spacing: 2px;
     font-weight: bold;
     margin-bottom: 8px;
+    text-align: center;
 }
 
 .report-header h1 {
     font-size: 29px;
     margin: 0;
     line-height: 1.4;
+    text-align: center;
 }
 
 .report-meta {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 8px 30px;
     margin-bottom: 15px;
     font-size: 17px;
+    text-align: center;
 }
 
 .customer-name {
@@ -473,19 +416,27 @@ button.small {
     font-size: 23px;
     font-weight: bold;
     margin: 12px 0;
+    text-align: center;
 }
 
 .section-title {
     font-size: 22px;
     color: var(--navy);
-    border-left: 5px solid var(--gold);
-    padding-left: 10px;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 6px;
     margin: 20px 0 10px;
+    text-align: center;
 }
+
+
+/* =====================================
+   三大重點指標
+===================================== */
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
     gap: 12px;
     margin: 12px 0 16px;
 }
@@ -508,17 +459,24 @@ button.small {
     font-size: 17px;
     font-weight: bold;
     margin-bottom: 8px;
+    text-align: center;
 }
 
 .card-value {
     font-size: 30px;
     font-weight: bold;
     overflow-wrap: anywhere;
+    text-align: center;
 }
 
 .card.highlight .card-value {
     color: #ead39d;
 }
+
+
+/* =====================================
+   表格：全部水平垂直置中
+===================================== */
 
 .table-wrap {
     width: 100%;
@@ -537,6 +495,7 @@ th {
     color: white;
     padding: 11px 8px;
     text-align: center;
+    vertical-align: middle;
     font-weight: bold;
     border: 1px solid #36516e;
 }
@@ -544,7 +503,8 @@ th {
 td {
     border: 1px solid var(--border);
     padding: 10px 8px;
-    text-align: right;
+    text-align: center;
+    vertical-align: middle;
     overflow-wrap: anywhere;
 }
 
@@ -552,19 +512,23 @@ tbody tr:nth-child(even) {
     background: #f8fafc;
 }
 
-td.center {
-    text-align: center;
-}
-
 td.key {
     background: #edf1f6;
     color: #43536a;
-    text-align: left;
+    text-align: center;
+    vertical-align: middle;
     font-weight: bold;
 }
 
 td.value {
+    text-align: center;
+    vertical-align: middle;
     font-weight: bold;
+}
+
+td.center {
+    text-align: center;
+    vertical-align: middle;
 }
 
 .detail-table {
@@ -584,21 +548,27 @@ td.value {
     font-weight: bold;
 }
 
+
+/* =====================================
+   投資損益摘要
+===================================== */
+
 .summary {
     background: var(--gold-light);
-    border-left: 4px solid var(--gold);
+    border-top: 3px solid var(--gold);
     padding: 13px 16px;
     margin: 12px 0;
     line-height: 1.7;
     font-size: 17px;
+    text-align: center;
 }
 
 .summary-top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 8px 20px;
     margin-bottom: 5px;
 }
 
@@ -606,11 +576,13 @@ td.value {
     color: var(--navy);
     font-weight: bold;
     font-size: 19px;
+    text-align: center;
 }
 
 .summary-total {
     font-size: 26px;
     font-weight: bold;
+    text-align: center;
 }
 
 .scenario-note {
@@ -618,6 +590,7 @@ td.value {
     line-height: 1.6;
     color: var(--muted);
     margin-bottom: 8px;
+    text-align: center;
 }
 
 .notes {
@@ -627,6 +600,7 @@ td.value {
     margin-top: 14px;
     border-top: 1px solid var(--border);
     padding-top: 8px;
+    text-align: center;
 }
 
 .footer {
@@ -638,14 +612,15 @@ td.value {
 }
 
 
-/* ===================================
-   手機版
-=================================== */
+/* =====================================
+   手機及平板版
+===================================== */
 
 @media screen and (max-width: 950px) {
 
     .form-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
     }
 
     .card-value {
@@ -661,7 +636,9 @@ td.value {
         margin: 10px auto;
     }
 
-    .panel, .position-body, .report-page {
+    .panel,
+    .position-body,
+    .report-page {
         padding: 12px;
     }
 
@@ -698,9 +675,9 @@ td.value {
 }
 
 
-/* ===================================
+/* =====================================
    A4 列印最佳化
-=================================== */
+===================================== */
 
 @page {
     size: A4 portrait;
@@ -712,6 +689,7 @@ td.value {
     body {
         background: white;
         font-size: 10pt;
+        text-align: center;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
@@ -737,6 +715,7 @@ td.value {
         margin: 0;
         break-before: page;
         page-break-before: always;
+        text-align: center;
     }
 
     .report-page:first-child {
@@ -764,6 +743,7 @@ td.value {
     .report-meta {
         font-size: 10pt;
         margin-bottom: 6px;
+        justify-content: center;
     }
 
     .customer-name {
@@ -776,7 +756,8 @@ td.value {
     }
 
     .cards {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
         gap: 7px;
         margin: 7px 0 9px;
         break-inside: avoid;
@@ -799,8 +780,8 @@ td.value {
     .section-title {
         font-size: 12pt;
         margin: 10px 0 5px;
-        padding-left: 7px;
-        border-left-width: 3px;
+        padding: 0 0 4px;
+        border-bottom: 1.5px solid var(--gold);
         break-after: avoid;
     }
 
@@ -821,6 +802,12 @@ td.value {
     td {
         padding: 4px 5px;
         line-height: 1.3;
+    }
+
+    th, td,
+    td.key, td.value {
+        text-align: center !important;
+        vertical-align: middle !important;
     }
 
     .detail-table {
@@ -849,7 +836,9 @@ td.value {
     }
 
     .summary-top {
+        justify-content: center;
         margin-bottom: 3px;
+        gap: 15px;
     }
 
     .scenario-note {
@@ -893,18 +882,24 @@ td.value {
 
 <div class="panel no-print">
 
-    <h2>FCN 多部位投資損益分析系統 5.0</h2>
+    <h2>
+        FCN 多部位投資損益分析系統 5.1
+    </h2>
 
     <div class="description">
+
         多部位管理｜股票承接分析｜損益平衡點｜
         目標股價與報酬率雙向試算
+
     </div>
 
     <form id="fcnForm">
 
         <div class="customer-box">
 
-            <label for="customer">客戶姓名</label>
+            <label for="customer">
+                客戶姓名
+            </label>
 
             <input id="customer"
                    type="text"
@@ -1003,9 +998,9 @@ td.value {
 
 <script>
 
-/* ===================================
+/* =====================================
    基本工具
-=================================== */
+===================================== */
 
 const $ = id => document.getElementById(id);
 
@@ -1216,9 +1211,9 @@ function clearReport() {
 }
 
 
-/* ===================================
+/* =====================================
    建立 FCN 部位
-=================================== */
+===================================== */
 
 function addPosition(data = {}) {
 
@@ -1412,14 +1407,18 @@ function addPosition(data = {}) {
 
                 <div class="quote-status">
 
-                    請輸入股票代號。
+                    ${data.latest !== undefined &&
+                      data.latest !== ""
+
+                      ? "目前使用已輸入之股票價格。"
+
+                      : "請輸入股票代號。"}
 
                 </div>
 
             </div>
 
         </div>
-
 
         <div class="scenario-box">
 
@@ -1526,9 +1525,9 @@ function addPosition(data = {}) {
 }
 
 
-/* ===================================
+/* =====================================
    新增及刪除試算情境
-=================================== */
+===================================== */
 
 function addScenario(
 
@@ -1595,9 +1594,9 @@ function removeScenario(button) {
 }
 
 
-/* ===================================
+/* =====================================
    部位管理
-=================================== */
+===================================== */
 
 function readPosition(position) {
 
@@ -1714,12 +1713,14 @@ function renumberPositions() {
 
     $("updateAllButton").hidden = !multi;
 
+    $("allQuoteStatus").hidden = !multi;
+
 }
 
 
-/* ===================================
+/* =====================================
    FCN 核心計算公式
-=================================== */
+===================================== */
 
 function calculatePosition(data, index, multi) {
 
@@ -1844,6 +1845,8 @@ function calculatePosition(data, index, multi) {
     if (
 
         units < 1 ||
+
+        !Number.isSafeInteger(units) ||
 
         Math.abs(rawUnits - units) > 1e-9
 
@@ -1988,7 +1991,7 @@ function calculatePosition(data, index, multi) {
         totalPL / principal * 100;
 
 
-    // 多部位目標股價
+    // 多部位整體目標股價
 
     const portfolioTarget =
 
@@ -2014,7 +2017,6 @@ function calculatePosition(data, index, multi) {
 
     }
 
-
     const portfolioPL = cleanZero(
 
         (portfolioTarget - breakEven) *
@@ -2028,6 +2030,8 @@ function calculatePosition(data, index, multi) {
         portfolioPL / principal * 100;
 
 
+    // 情境試算輸入
+
     const priceScenarios =
 
         data.priceScenarios
@@ -2036,7 +2040,6 @@ function calculatePosition(data, index, multi) {
 
             .map(Number);
 
-
     const returnScenarios =
 
         data.returnScenarios
@@ -2044,7 +2047,6 @@ function calculatePosition(data, index, multi) {
             .filter(v => v.trim() !== "")
 
             .map(Number);
-
 
     if (
 
@@ -2069,7 +2071,6 @@ function calculatePosition(data, index, multi) {
         );
 
     }
-
 
     const calculated = [
 
@@ -2104,7 +2105,6 @@ function calculatePosition(data, index, multi) {
         );
 
     }
-
 
     return {
 
@@ -2171,9 +2171,9 @@ function calculatePosition(data, index, multi) {
 }
 
 
-/* ===================================
+/* =====================================
    分幣別統計
-=================================== */
+===================================== */
 
 function aggregateByCurrency(results) {
 
@@ -2242,9 +2242,9 @@ function aggregateByCurrency(results) {
 }
 
 
-/* ===================================
+/* =====================================
    報告共用元件
-=================================== */
+===================================== */
 
 function sectionTitle(text) {
 
@@ -2305,29 +2305,22 @@ function reportNotes() {
         <div class="notes">
 
             本報告依輸入之商品條件與股價試算，
-
             假設商品期間利息全數領取。
 
             實際承接股數、碎股現金及利息，
-
             以正式交易與帳務紀錄為準。
 
             財產交易損失認列依指定公式試算，
-
             實際認列應依相關稅務規定及公司作業。
 
             股價採公開行情或手動輸入，
-
             可能有延遲或價格調整差異，
-
             請核對正式收盤價。
 
             本報告未計入交易費用、稅負、
-
             匯率變動及承接後股票股利。
 
             情境試算不代表股價預測或獲利保證。
-
             不同幣別分開統計。
 
         </div>
@@ -2380,9 +2373,9 @@ function makeTable(headers, rows) {
 }
 
 
-/* ===================================
+/* =====================================
    整體部位總覽
-=================================== */
+===================================== */
 
 function renderOverview(results) {
 
@@ -2412,13 +2405,13 @@ function renderOverview(results) {
 
         <tr>
 
-            <td class="center">${d.index}</td>
+            <td>${d.index}</td>
 
-            <td class="center">${esc(d.code)}</td>
+            <td>${esc(d.code)}</td>
 
-            <td class="center">${esc(d.ticker)}</td>
+            <td>${esc(d.ticker)}</td>
 
-            <td class="center">${d.currency}</td>
+            <td>${d.currency}</td>
 
             <td>
 
@@ -2453,9 +2446,9 @@ function renderOverview(results) {
 }
 
 
-/* ===================================
-   整體損益統計
-=================================== */
+/* =====================================
+   分幣別整體損益
+===================================== */
 
 function renderCurrencySummary(groups) {
 
@@ -2548,9 +2541,9 @@ function renderCurrencySummary(groups) {
 }
 
 
-/* ===================================
+/* =====================================
    多部位整體情境試算
-=================================== */
+===================================== */
 
 function renderPortfolioScenario(results, groups) {
 
@@ -2563,7 +2556,6 @@ function renderPortfolioScenario(results, groups) {
         <div class="scenario-note">
 
             未設定目標股價之部位，
-
             以最新收盤價作為試算價格。
 
         </div>
@@ -2584,7 +2576,7 @@ function renderPortfolioScenario(results, groups) {
 
                 <tr>
 
-                    <td class="center">
+                    <td>
 
                         ${d.index}／${esc(d.ticker)}
 
@@ -2626,7 +2618,7 @@ function renderPortfolioScenario(results, groups) {
 
             <tr class="total-row">
 
-                <td class="center">${c} 合計</td>
+                <td>${c} 合計</td>
 
                 <td>—</td>
 
@@ -2681,9 +2673,9 @@ function renderPortfolioScenario(results, groups) {
 }
 
 
-/* ===================================
+/* =====================================
    三大重點指標
-=================================== */
+===================================== */
 
 function renderCards(d) {
 
@@ -2748,9 +2740,9 @@ function renderCards(d) {
 }
 
 
-/* ===================================
+/* =====================================
    完整18項資料：雙欄9列
-=================================== */
+===================================== */
 
 function renderDetailTable(d) {
 
@@ -2759,153 +2751,102 @@ function renderDetailTable(d) {
     const fields = [
 
         [
-
             "客戶名",
-
             esc($("customer").value.trim())
-
         ],
 
         [
-
             "商品代碼",
-
             esc(d.code)
-
         ],
 
         [
-
             "幣別",
-
             c === "USD" ? "USD 美元" : "JPY 日圓"
-
         ],
 
         [
-
             "承作金額",
-
             money(d.principal, c)
-
         ],
 
         [
-
             "天期",
-
             esc(d.months) + " 個月"
-
         ],
 
         [
-
             "配息年率",
-
             fmt(d.coupon, 2) + "%"
-
         ],
 
         [
-
             "承接股票",
-
             esc(d.ticker)
-
         ],
 
         [
-
             "履約價",
-
             price(d.strike, c)
-
         ],
 
         [
-
             "評價日收盤價",
-
             price(d.valuation, c)
-
         ],
 
         [
-
             "承接股數",
-
             fmt(d.totalShares, 0) + " 股"
-
         ],
 
         [
-
             "庫存股票成本價",
-
             price(d.stockCost, c)
-
         ],
 
         [
-
             "碎股換算現金",
-
             money(d.fractionCash, c)
-
         ],
 
         [
-
             "已領利息",
-
             money(d.interest, c)
-
         ],
 
         [
-
             "財產交易損失認列",
 
             colored(d.taxLoss,
 
                 signedMoney(d.taxLoss, c))
-
         ],
 
         [
-
             "最新股票收盤價",
-
             price(d.latest, c)
-
         ],
 
         [
-
             "股票帳面賣出損益",
 
             colored(d.stockPL,
 
                 signedMoney(d.stockPL, c))
-
         ],
 
         [
-
             "損益平衡點",
-
             price(d.breakEven, c)
-
         ],
 
         [
-
             "總報酬率",
 
             colored(d.returnRate,
 
                 pct(d.returnRate))
-
         ]
 
     ];
@@ -2957,9 +2898,9 @@ function renderDetailTable(d) {
 }
 
 
-/* ===================================
+/* =====================================
    整體投資損益摘要
-=================================== */
+===================================== */
 
 function renderSummary(d) {
 
@@ -3066,9 +3007,9 @@ function renderSummary(d) {
 }
 
 
-/* ===================================
-   目標股價試算
-=================================== */
+/* =====================================
+   目標股價情境試算
+===================================== */
 
 function renderPriceScenario(d) {
 
@@ -3165,9 +3106,9 @@ function renderPriceScenario(d) {
 }
 
 
-/* ===================================
+/* =====================================
    目標報酬率反推股價
-=================================== */
+===================================== */
 
 function renderReturnScenario(d) {
 
@@ -3235,6 +3176,12 @@ function renderReturnScenario(d) {
 
             : null;
 
+        if (change !== null && !Number.isFinite(change)) {
+
+            throw new Error("目標報酬率試算超出範圍。");
+
+        }
+
         return `
 
             <tr>
@@ -3290,9 +3237,9 @@ function renderReturnScenario(d) {
 }
 
 
-/* ===================================
+/* =====================================
    個別部位報告
-=================================== */
+===================================== */
 
 function renderPositionPage(d, multi, includeScenario) {
 
@@ -3345,9 +3292,10 @@ function renderPositionPage(d, multi, includeScenario) {
 }
 
 
-/* ===================================
-   報告產生：依部位數自動切換
-=================================== */
+/* =====================================
+   報告產生
+   單筆部位自動隱藏整體統計
+===================================== */
 
 function renderReport(results) {
 
@@ -3360,7 +3308,7 @@ function renderReport(results) {
     let html = "";
 
 
-    // 只有兩筆以上才產生整體總覽
+    // 兩筆以上才顯示整體總覽
 
     if (multi) {
 
@@ -3420,9 +3368,9 @@ function renderReport(results) {
 }
 
 
-/* ===================================
-   產生報告
-=================================== */
+/* =====================================
+   產生及即時更新報告
+===================================== */
 
 function generateReport(showValidation = true) {
 
@@ -3508,9 +3456,21 @@ function refreshReport() {
 }
 
 
-$("fcnForm").addEventListener("input", refreshReport);
+$("fcnForm").addEventListener(
 
-$("fcnForm").addEventListener("change", refreshReport);
+    "input",
+
+    refreshReport
+
+);
+
+$("fcnForm").addEventListener(
+
+    "change",
+
+    refreshReport
+
+);
 
 
 $("fcnForm").addEventListener("submit", e => {
@@ -3534,9 +3494,9 @@ $("fcnForm").addEventListener("submit", e => {
 });
 
 
-/* ===================================
+/* =====================================
    列印及另存 PDF
-=================================== */
+===================================== */
 
 function printReport() {
 
@@ -3549,10 +3509,10 @@ function printReport() {
 }
 
 
-/* ===================================
-   股價更新模組
+/* =====================================
+   股票行情更新模組
    Stooq 公開日線行情
-=================================== */
+===================================== */
 
 function getQuoteState(position) {
 
@@ -3593,6 +3553,9 @@ function getStockSymbol(position) {
 
     }
 
+
+    // 日本股票
+
     if (currency === "JPY") {
 
         const code = ticker.replace(/\.(T|JP)$/i, "");
@@ -3617,6 +3580,9 @@ function getStockSymbol(position) {
 
     }
 
+
+    // 美國股票
+
     const code = ticker.replace(/\.US$/i, "");
 
     if (!/^[A-Z][A-Z0-9.-]{0,14}$/.test(code)) {
@@ -3639,6 +3605,10 @@ function getStockSymbol(position) {
 
 }
 
+
+/* =====================================
+   市場當地時間
+===================================== */
 
 function marketTime(currency) {
 
@@ -3692,6 +3662,10 @@ function marketTime(currency) {
 
 }
 
+
+/* =====================================
+   解析日線 CSV
+===================================== */
 
 function parseCSV(text, stock) {
 
@@ -3799,7 +3773,8 @@ function parseCSV(text, stock) {
 
     ) / 86400000;
 
-    // 避免把過舊行情當成最新收盤價
+
+    // 避免將過舊行情當成最新收盤價
 
     if (!Number.isFinite(age) || age > 7) {
 
@@ -3817,6 +3792,10 @@ function parseCSV(text, stock) {
 
 }
 
+
+/* =====================================
+   取得股票行情
+===================================== */
 
 async function requestQuote(stock) {
 
@@ -3840,7 +3819,11 @@ async function requestQuote(stock) {
 
     const dateString = d =>
 
-        d.toISOString().slice(0, 10).replace(/-/g, "");
+        d.toISOString()
+
+            .slice(0, 10)
+
+            .replace(/-/g, "");
 
     const url =
 
@@ -3888,6 +3871,10 @@ async function requestQuote(stock) {
 
 }
 
+
+/* =====================================
+   相同股票共用行情
+===================================== */
 
 async function getQuote(stock) {
 
@@ -3942,9 +3929,25 @@ async function getQuote(stock) {
 }
 
 
-function setQuoteStatus(position, text, stock = null) {
+/* =====================================
+   行情狀態提示
+===================================== */
+
+function setQuoteStatus(
+
+    position,
+
+    text,
+
+    stock = null,
+
+    type = ""
+
+) {
 
     const box = position.querySelector(".quote-status");
+
+    box.className = "quote-status " + type;
 
     box.textContent = text;
 
@@ -3974,6 +3977,10 @@ function setQuoteStatus(position, text, stock = null) {
 
 }
 
+
+/* =====================================
+   更新單筆股票收盤價
+===================================== */
 
 async function updatePositionQuote(position) {
 
@@ -4005,7 +4012,17 @@ async function updatePositionQuote(position) {
 
     } catch (error) {
 
-        setQuoteStatus(position, error.message);
+        setQuoteStatus(
+
+            position,
+
+            error.message,
+
+            null,
+
+            "quote-failed"
+
+        );
 
         button.disabled = false;
 
@@ -4071,7 +4088,15 @@ async function updatePositionQuote(position) {
 
             price(quote.close, stock.currency) +
 
-            "｜請核對正式行情"
+            "｜行情日期：" +
+
+            quote.date +
+
+            "｜請核對正式行情",
+
+            null,
+
+            "quote-success"
 
         );
 
@@ -4097,7 +4122,9 @@ async function updatePositionQuote(position) {
 
                 "請手動確認最新收盤價。",
 
-                stock
+                stock,
+
+                "quote-failed"
 
             );
 
@@ -4142,6 +4169,10 @@ function updateSingleQuote(id) {
 
 }
 
+
+/* =====================================
+   一鍵更新全部部位
+===================================== */
 
 async function updateAllQuotes() {
 
@@ -4200,9 +4231,9 @@ async function updateAllQuotes() {
 }
 
 
-/* ===================================
+/* =====================================
    自動查詢及手動輸入保護
-=================================== */
+===================================== */
 
 function installQuoteEvents(position) {
 
@@ -4238,7 +4269,8 @@ function installQuoteEvents(position) {
 
         button.textContent = "更新最新收盤價";
 
-        // 股票代號改變時清除舊價格
+
+        // 股票代號或幣別改變時清除舊價格
 
         latest.value = "";
 
@@ -4272,9 +4304,21 @@ function installQuoteEvents(position) {
 
     }
 
-    ticker.addEventListener("input", scheduleQuote);
+    ticker.addEventListener(
 
-    currency.addEventListener("change", scheduleQuote);
+        "input",
+
+        scheduleQuote
+
+    );
+
+    currency.addEventListener(
+
+        "change",
+
+        scheduleQuote
+
+    );
 
     latest.addEventListener("input", () => {
 
@@ -4305,9 +4349,9 @@ function installQuoteEvents(position) {
 }
 
 
-/* ===================================
+/* =====================================
    清除全部資料
-=================================== */
+===================================== */
 
 function resetAll() {
 
@@ -4348,9 +4392,9 @@ function resetAll() {
 }
 
 
-/* ===================================
+/* =====================================
    內建試算範例
-=================================== */
+===================================== */
 
 function loadExample() {
 
@@ -4484,9 +4528,9 @@ function loadExample() {
 }
 
 
-/* ===================================
+/* =====================================
    系統初始化
-=================================== */
+===================================== */
 
 addPosition();
 
