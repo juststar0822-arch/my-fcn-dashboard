@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>業務代表預估獎金試算工具</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-light: #2C5282;
+      --teal: #319795;
+      --teal-dark: #285E61;
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --border: #CBD5E0;
+      --text: #1A202C;
+      --muted: #64748B;
+      --danger: #E53E3E;
+      --badge-bg: #E6FFFA;
+      --badge-text: #234E52;
+    }
+
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: 0.5px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: #fff; color: var(--navy); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 16px 18px;
+      border-left: 5px solid var(--teal);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 6px; }
+    .kpi-value.highlight { color: var(--teal-dark); }
+
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      color: var(--navy);
+      border-bottom: 2px solid #E2E8F0;
+      padding-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .field input, .field select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      background: #FFFDF0;
+    }
+    .field input:focus, .field select:focus { outline: 2px solid var(--teal); border-color: transparent; }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid #FEB2B2; padding: 4px 10px; font-size: 12px; }
+    .btn-danger:hover { background: #FFF5F5; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); padding: 6px 12px; font-size: 13px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #E2E8F0; text-align: left; }
+    th { background: #F8FAFC; color: var(--navy); font-weight: 700; font-size: 13px; }
+    td.num, th.num { text-align: right; }
+    .tag {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      margin: 2px 4px 2px 0;
+    }
+    .tag-expired { background: #EDF2F7; color: #718096; }
+    .hidden { display: none; }
+    .table-wrap { overflow-x: auto; }
+    .empty { text-align: center; color: var(--muted); padding: 24px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>業務代表預估獎金試算工具</h1>
+        <p>輸入成交資料自動試算 ｜ 支援限時獎勵方案手動管理</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('calc')">獎金試算</button>
+        <button class="tab-btn" onclick="switchTab('rules')">獎勵方案管理</button>
+      </div>
+    </header>
+
+    <!-- 摘要 KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">成交件數</div>
+        <div class="kpi-value" id="kpi-count">0 件</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">總實收保費</div>
+        <div class="kpi-value" id="kpi-premium">$0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">基本獎金 + 專案加碼</div>
+        <div class="kpi-value" id="kpi-breakdown">$0 + $0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">預估總獎金</div>
+        <div class="kpi-value highlight" id="kpi-total">$0</div>
+      </div>
+    </div>
+
+    <!-- 分頁 1：獎金試算 -->
+    <div id="tab-calc">
+      <div class="panel">
+        <h2>新增成交保單</h2>
+        <form id="deal-form" class="form-grid">
+          <div class="field">
+            <label>成交日期（用於判斷限時方案）</label>
+            <input type="date" id="d-date" required />
+          </div>
+          <div class="field">
+            <label>客戶姓名 / 備註</label>
+            <input type="text" id="d-client" placeholder="例：王小明" />
+          </div>
+          <div class="field">
+            <label>商品名稱</label>
+            <select id="d-product" required>
+              <option value="終身壽險">終身壽險</option>
+              <option value="儲蓄險">儲蓄險</option>
+              <option value="醫療險">醫療險</option>
+              <option value="意外險">意外險</option>
+              <option value="投資型保單">投資型保單</option>
+              <option value="長照險">長照險</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>繳費年期</label>
+            <select id="d-term" required>
+              <option value="躉繳 (1年)">躉繳 (1年)</option>
+              <option value="6年期">6年期</option>
+              <option value="10年期">10年期</option>
+              <option value="15年期">15年期</option>
+              <option value="20年期">20年期</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>實收保費 (NT$)</label>
+            <input type="number" id="d-premium" min="1" placeholder="例：60000" required />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-primary">＋ 加入試算</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0; border:none; padding:0;">試算明細</h2>
+          <button class="btn btn-outline" onclick="clearDeals()">清空明細</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>成交日期</th>
+                <th>客戶</th>
+                <th>商品</th>
+                <th>年期</th>
+                <th class="num">實收保費</th>
+                <th class="num">基本獎金</th>
+                <th>適用獎勵方案（加碼）</th>
+                <th class="num">單筆合計</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="deal-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 2：獎勵方案管理 -->
+    <div id="tab-rules" class="hidden">
+      <div class="panel">
+        <h2>手動新增獎勵方案</h2>
+        <form id="rule-form" class="form-grid">
+          <div class="field">
+            <label>方案名稱</label>
+            <input type="text" id="r-name" placeholder="例：Q4 終身壽險衝刺加碼" required />
+          </div>
+          <div class="field">
+            <label>適用商品</label>
+            <select id="r-product">
+              <option value="ALL">全部商品</option>
+              <option value="終身壽險">終身壽險</option>
+              <option value="儲蓄險">儲蓄險</option>
+              <option value="醫療險">醫療險</option>
+              <option value="意外險">意外險</option>
+              <option value="投資型保單">投資型保單</option>
+              <option value="長照險">長照險</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>適用年期</label>
+            <select id="r-term">
+              <option value="ALL">全部年期</option>
+              <option value="躉繳 (1年)">躉繳 (1年)</option>
+              <option value="6年期">6年期</option>
+              <option value="10年期">10年期</option>
+              <option value="15年期">15年期</option>
+              <option value="20年期">20年期</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>開始日期</label>
+            <input type="date" id="r-start" required />
+          </div>
+          <div class="field">
+            <label>結束日期</label>
+            <input type="date" id="r-end" required />
+          </div>
+          <div class="field">
+            <label>計算方式</label>
+            <select id="r-type">
+              <option value="percent">按保費百分比 (%)</option>
+              <option value="fixed">每件固定金額 (NT$)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>數值（% 或 元）</label>
+            <input type="number" id="r-value" step="0.1" min="0" placeholder="例：3 或 2000" required />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-primary">＋ 新增方案</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>目前獎勵方案清單</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>方案名稱</th>
+                <th>適用條件</th>
+                <th>有效期間</th>
+                <th>獎勵內容</th>
+                <th>狀態</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rule-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 基本獎金率對照表（可依公司實際費率修改）
+    const BASE_RATES = {
+      "終身壽險": { "躉繳 (1年)": 0.04, "6年期": 0.12, "10年期": 0.18, "15年期": 0.24, "20年期": 0.30 },
+      "儲蓄險":   { "躉繳 (1年)": 0.03, "6年期": 0.08, "10年期": 0.12, "15年期": 0.15, "20年期": 0.18 },
+      "醫療險":   { "躉繳 (1年)": 0.10, "6年期": 0.18, "10年期": 0.22, "15年期": 0.28, "20年期": 0.35 },
+      "意外險":   { "躉繳 (1年)": 0.15, "6年期": 0.16, "10年期": 0.18, "15年期": 0.20, "20年期": 0.22 },
+      "投資型保單": { "躉繳 (1年)": 0.035, "6年期": 0.07, "10年期": 0.10, "15年期": 0.12, "20年期": 0.15 },
+      "長照險":   { "躉繳 (1年)": 0.05, "6年期": 0.14, "10年期": 0.20, "15年期": 0.26, "20年期": 0.32 }
+    };
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    document.getElementById("d-date").value = todayStr;
+    document.getElementById("r-start").value = todayStr;
+    document.getElementById("r-end").value = todayStr;
+
+    // 預設範例獎勵方案
+    const defaultRules = [
+      { id: 1, name: "年底終身壽險加碼", product: "終身壽險", term: "20年期", start: "2026-12-01", end: "2026-12-31", type: "percent", value: 3 },
+      { id: 2, name: "全商品成交件數禮", product: "ALL", term: "ALL", start: "2026-12-01", end: "2026-12-31", type: "fixed", value: 1000 }
+    ];
+
+    let rules = JSON.parse(localStorage.getItem("bonus_rules")) || defaultRules;
+    let deals = JSON.parse(localStorage.getItem("bonus_deals")) || [];
+
+    function saveData() {
+      localStorage.setItem("bonus_rules", JSON.stringify(rules));
+      localStorage.setItem("bonus_deals", JSON.stringify(deals));
+    }
+
+    function fmtMoney(n) {
+      return "$" + Math.round(n).toLocaleString("zh-TW");
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-calc").classList.toggle("hidden", tab !== "calc");
+      document.getElementById("tab-rules").classList.toggle("hidden", tab !== "rules");
+      document.querySelectorAll(".tab-btn").forEach((b, i) => {
+        b.classList.toggle("active", (tab === "calc" && i === 0) || (tab === "rules" && i === 1));
+      });
+    }
+
+    function renderRules() {
+      const tbody = document.getElementById("rule-tbody");
+      if (rules.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">目前沒有獎勵方案，請在上方新增。</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rules.map(r => {
+        const cond = `${r.product === "ALL" ? "全部商品" : r.product} ／ ${r.term === "ALL" ? "全部年期" : r.term}`;
+        const reward = r.type === "percent" ? `加碼 ${r.value}%` : `每件 ${fmtMoney(r.value)}`;
+        const isActive = todayStr >= r.start && todayStr <= r.end;
+        const status = isActive
+          ? `<span class="tag">進行中</span>`
+          : (todayStr < r.start ? `<span class="tag">未開始</span>` : `<span class="tag tag-expired">已過期</span>`);
+        return `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${cond}</td>
+            <td>${r.start} ~ ${r.end}</td>
+            <td>${reward}</td>
+            <td>${status}</td>
+            <td><button class="btn btn-danger" onclick="deleteRule(${r.id})">刪除</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderDeals() {
+      const tbody = document.getElementById("deal-tbody");
+      let totalPrem = 0, totalBase = 0, totalBonus = 0;
+
+      if (deals.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty">尚未新增保單，請在上方輸入成交資料。</td></tr>`;
+      } else {
+        tbody.innerHTML = deals.map(d => {
+          const baseRate = (BASE_RATES[d.product] && BASE_RATES[d.product][d.term]) || 0;
+          const baseAmt = d.premium * baseRate;
+
+          // 篩選符合條件且在有效期限內的獎勵方案
+          const matched = rules.filter(r =>
+            (r.product === "ALL" || r.product === d.product) &&
+            (r.term === "ALL" || r.term === d.term) &&
+            d.date >= r.start && d.date <= r.end
+          );
+
+          let extraAmt = 0;
+          const tagsHtml = matched.map(r => {
+            const amt = r.type === "percent" ? d.premium * (r.value / 100) : Number(r.value);
+            extraAmt += amt;
+            return `<span class="tag">${r.name} +${fmtMoney(amt)}</span>`;
+          }).join("");
+
+          totalPrem += d.premium;
+          totalBase += baseAmt;
+          totalBonus += extraAmt;
+
+          return `
+            <tr>
+              <td>${d.date}</td>
+              <td>${d.client || "-"}</td>
+              <td>${d.product}</td>
+              <td>${d.term}</td>
+              <td class="num">${fmtMoney(d.premium)}</td>
+              <td class="num">${fmtMoney(baseAmt)}<br><small style="color:#64748B">(${(baseRate*100).toFixed(1)}%)</small></td>
+              <td>${tagsHtml || '<small style="color:#94A3B8">無符合方案</small>'}</td>
+              <td class="num"><strong>${fmtMoney(baseAmt + extraAmt)}</strong></td>
+              <td><button class="btn btn-danger" onclick="deleteDeal(${d.id})">刪除</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("kpi-count").textContent = `${deals.length} 件`;
+      document.getElementById("kpi-premium").textContent = fmtMoney(totalPrem);
+      document.getElementById("kpi-breakdown").textContent = `${fmtMoney(totalBase)} + ${fmtMoney(totalBonus)}`;
+      document.getElementById("kpi-total").textContent = fmtMoney(totalBase + totalBonus);
+    }
+
+    document.getElementById("deal-form").addEventListener("submit", e => {
+      e.preventDefault();
+      deals.push({
+        id: Date.now(),
+        date: document.getElementById("d-date").value,
+        client: document.getElementById("d-client").value.trim(),
+        product: document.getElementById("d-product").value,
+        term: document.getElementById("d-term").value,
+        premium: Number(document.getElementById("d-premium").value)
+      });
+      saveData();
+      renderDeals();
+      e.target.reset();
+      document.getElementById("d-date").value = todayStr;
+    });
+
+    document.getElementById("rule-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const start = document.getElementById("r-start").value;
+      const end = document.getElementById("r-end").value;
+      if (end < start) { alert("結束日期不能早於開始日期"); return; }
+      rules.push({
+        id: Date.now(),
+        name: document.getElementById("r-name").value.trim(),
+        product: document.getElementById("r-product").value,
+        term: document.getElementById("r-term").value,
+        start, end,
+        type: document.getElementById("r-type").value,
+        value: Number(document.getElementById("r-value").value)
+      });
+      saveData();
+      renderRules();
+      renderDeals();
+      e.target.reset();
+      document.getElementById("r-start").value = todayStr;
+      document.getElementById("r-end").value = todayStr;
+    });
+
+    function deleteDeal(id) {
+      deals = deals.filter(d => d.id !== id);
+      saveData();
+      renderDeals();
+    }
+
+    function deleteRule(id) {
+      rules = rules.filter(r => r.id !== id);
+      saveData();
+      renderRules();
+      renderDeals();
+    }
+
+    function clearDeals() {
+      if (confirm("確定要清空所有試算明細嗎？（獎勵方案會保留）")) {
+        deals = [];
+        saveData();
+        renderDeals();
+      }
+    }
+
+    renderRules();
+    renderDeals();
+  </script>
+</body>
+</html>
